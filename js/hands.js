@@ -382,11 +382,10 @@
     tapAll(s, k); contribute(s, k); scan(s, k);
     if (!flying) visit(s, k);                             // with a piece still in flight the pen waits for it to be put down
   }
-  function setOff(v) { off = v; if (off) hands.forEach(h => leave(h)); else if (cur()) step(cur(), stepOf(cur()), true); }
 
   window.HANDS = {
     setup(board) { B = board; cur = () => board.slides[board.cur()]; stepOf = s => board.step.get(s) || 0; },
-    enter, step, carry, proxy, setOff, get off() { return off; },
+    enter, step, carry, proxy, get off() { return off; },
     resize() {},
     poses: Object.keys(POSES),
   };

@@ -17,13 +17,11 @@ Open the live link in Chrome or Edge, full screen.
 |---|---|
 | `→` or `Space` | next sentence, then next page |
 | `←` | back |
-| `S` | script on or off |
 | `F` | present mode; `Esc` goes back to practice mode |
 | `T` | timer; `R` resets it |
 | `B` | play this page's drawing again |
-| `H` | pointing hand on or off |
 
-The buttons in the top-right corner do the same things. The bar along the bottom shows the chapters and the time for each page. Click a segment to jump to that page.
+The **Timer** and **Present** buttons in the top-right corner do the same as `T` and `F`. The bar along the bottom shows the chapters and the time for each page. Click a segment to jump to that page.
 
 
 ## How it is made
@@ -32,7 +30,7 @@ The buttons in the top-right corner do the same things. The bar along the bottom
 |---|---|
 | `index.html` | All pages. Each page is a `<section class="slide">`. Its script is in `aside.notes`, one sentence per step. |
 | `css/board.css` | Layout, type (Inter, with Jost for the Rossi quote) and the halftone backgrounds. `--bgk` sets how strong the backgrounds are. |
-| `js/board.js` | Paging, steps, chapters, timer, script and present mode. |
+| `js/board.js` | Paging, steps, chapters, timer and present mode. |
 | `js/figures.js` | The animated drawings, one `FIGS.<name>` per figure. |
 | `js/hands.js` | The cut-out hands that point, tap and pull during the talk. |
 | `js/toolbench.js`, `js/toolbench-svg.js`, `js/iso-icons.js`, `js/board1-icons.js` | Diagrams and icons taken from the toolbench site and the competition boards. |

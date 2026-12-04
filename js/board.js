@@ -1,8 +1,8 @@
 /* The board as a talk, one sentence at a time.
    Each page's script is a list of <p> in its notes; each press of → moves to the
    next sentence and lights the part of the page it speaks about (data-focus).
-   Practice mode shows the script (S) and the timer (T); present mode (F) shows
-   only the pages and the faint chapter bar. */
+   Practice mode shows the timer (T); present mode (F) shows only the pages and
+   the faint chapter bar. */
 (() => {
   'use strict';
   const G = window.gsap || null;
@@ -124,7 +124,7 @@
     marked.forEach(e => e.classList.toggle('lit', focusing && has(e)));
     const arrive = () => arrivals(slide, k);
     if (slide !== slides[cur]) { arrive(); return; }
-    script(); chapters();
+    chapters();
     if (window.HANDS) window.HANDS.step(slide, k, false, arrive); else arrive();   // the hands start the sentence's sequence, then the pieces set off
   }
 
@@ -139,12 +139,10 @@
     if (!reduce) loops.forEach((ls, s) => ls.forEach(l => (s === slide ? l.play() : l.pause())));
   }
 
-  /* ---------- the hands live in js/hands.js; here only the button, the key and the cut-outs' boil ---------- */
-  const HANDS = window.HANDS, btnHand = $('#btn-hand');
+  /* ---------- the hands live in js/hands.js; here only the resize and the cut-outs' boil ---------- */
+  const HANDS = window.HANDS;
   const BOIL = [[0, 0, 0], [1.2, -0.8, 0.7], [-0.9, 1, -0.6]];
   let boilTick = 0;
-  function setHand(on) { if (HANDS) HANDS.setOff(!on); if (btnHand) btnHand.setAttribute('aria-pressed', String(on)); }
-  if (btnHand) btnHand.addEventListener('click', () => setHand(HANDS ? HANDS.off : false));
   addEventListener('resize', () => { if (HANDS) HANDS.resize(); });
   if (!reduce) setInterval(() => {
     if (document.hidden) return;
@@ -239,32 +237,13 @@
     });
   }
 
-  /* ---------- the script, sentence by sentence ---------- */
-  const pane = $('#script'), btnScript = $('#btn-script');
-  function script() {
-    const s = slides[cur], ps = sentences(s), k = step.get(s) || 0, nx = slides[cur + 1];
-    const words = ps.filter(p => !p.classList.contains('stage')).reduce((a, p) => a + p.textContent.trim().split(/\s+/).length, 0);
-    $('#script-h').textContent = `${cur + 1} ${s.dataset.title}${s.dataset.who ? ' · ' + s.dataset.who : ''} · ${s.dataset.time} s, ${words} words${ps.length > 1 ? `, sentence ${k + 1} of ${ps.length}` : ''}`;
-    $('#script-now').innerHTML = ps.map((p, i) => `<p class="${p.className} ${i === k ? 'on' : i < k ? 'said' : ''}">${p.innerHTML}</p>`).join('');
-    const first = nx && sentences(nx)[0];
-    $('#script-next').innerHTML = nx && first && +nx.dataset.time ? `<b>Next, ${cur + 2} ${nx.dataset.title}${nx.dataset.who ? ' · ' + nx.dataset.who : ''}:</b> ${first.textContent.trim()}` : '';
-    const on = $('#script-now p.on');
-    if (on && pane.classList.contains('on')) on.scrollIntoView({ block: 'nearest' });
-  }
-  function setScript(on) {
-    if (document.body.classList.contains('presenting')) on = false;
-    pane.classList.toggle('on', on);
-    btnScript.setAttribute('aria-pressed', String(on));
-  }
-  btnScript.addEventListener('click', () => setScript(!pane.classList.contains('on')));
-
   /* ---------- present ---------- */
   let hideCursor = 0;
   function present(on) {
     document.body.classList.toggle('presenting', on);
     const el = document.documentElement;
     try {
-      if (on) { setScript(false); setHelp(false); if (el.requestFullscreen && !document.fullscreenElement) { const p = el.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } }
+      if (on) { if (el.requestFullscreen && !document.fullscreenElement) { const p = el.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } }
       else if (document.fullscreenElement && document.exitFullscreen) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { /* the frame refused full screen: the page still presents in its window */ }
     go(cur, step.get(slides[cur]) || 0);
@@ -279,11 +258,6 @@
     hideCursor = setTimeout(() => document.body.classList.remove('cursor'), 1500);
   });
 
-  const help = $('#help'), btnHelp = $('#btn-help');
-  function setHelp(on) { help.classList.toggle('on', on); btnHelp.setAttribute('aria-pressed', String(on)); }
-  btnHelp.addEventListener('click', () => setHelp(!help.classList.contains('on')));
-  $('#btn-prev').addEventListener('click', prev);
-  $('#btn-next').addEventListener('click', next);
   const replay = $('#replay');
   if (replay) replay.addEventListener('click', () => play(slides[0], true));
 
@@ -297,14 +271,11 @@
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k)) prev();
     else if (k === 'Home') go(0);
     else if (k === 'End') go(spoken.length - 1);
-    else if (k === 's' || k === 'S') setScript(!pane.classList.contains('on'));
     else if (k === 'f' || k === 'F') present(!document.body.classList.contains('presenting'));
-    else if (k === 'Escape') { if (document.body.classList.contains('presenting')) present(false); else setHelp(false); }
+    else if (k === 'Escape') { if (document.body.classList.contains('presenting')) present(false); }
     else if (k === 't' || k === 'T') timer.toggle();
     else if (k === 'r' || k === 'R') timer.reset();
     else if (k === 'b' || k === 'B') play(slides[cur], true);
-    else if (k === 'h' || k === 'H') setHand(HANDS ? HANDS.off : false);
-    else if (k === '?') setHelp(!help.classList.contains('on'));
   });
 
   /* ---------- the code that opens the site ---------- */

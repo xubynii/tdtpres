@@ -153,7 +153,6 @@ body.presenting .slide { padding-bottom: calc(var(--pad-y) + 30px); }
 .demo li + li::before { content: '→'; position: absolute; left: -2.1vw; top: 1.1em; font: 500 clamp(1rem, 1.4vw, 1.5rem)/1 var(--mono); color: var(--muted); }
 .art > .open { position: absolute; left: 0; bottom: 4%; font-size: var(--small); font-weight: 600; color: var(--text); text-decoration: none; border: 1.5px solid var(--text); border-radius: 999px; padding: 8px 16px; }
 .art > .open:hover { background: var(--text); color: var(--bg); }
-.script .now p.stage { font-style: italic; }
 .cutset { position: absolute; z-index: 3; pointer-events: none; }
 /* black-and-white photographs, screened into dots of one colour on the bare paper */
 .photo { position: absolute; z-index: 0; pointer-events: none; user-select: none; width: var(--w, 40vw); height: auto; max-width: none; }
@@ -281,16 +280,6 @@ body.presenting .chapters { bottom: 8px; }
 .controls .present { background: var(--sky); border-color: var(--sky); color: var(--bg-2); font-weight: 600; }
 .controls .present:hover { border-color: var(--sky); }
 
-.script { position: fixed; top: 56px; right: 14px; bottom: 96px; z-index: 45; width: min(440px, 34vw); background: var(--bg-2); border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow); padding: 18px 20px; overflow: auto; display: none; }
-.script.on { display: block; }
-.script h4 { margin: 0 0 10px; font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.script .now { font-size: clamp(1.02rem, 1.2vw, 1.3rem); line-height: 1.5; margin: 0 0 18px; padding-left: 14px; }
-.script .now p { margin: 0 0 0.7em; color: rgba(31, 35, 40, .36); transition: color 300ms; }
-.script .now p.said { color: rgba(31, 35, 40, .56); }
-.script .now p.on { color: var(--text); }
-.script .now p.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--band); margin: 0 7px 2px -14px; }
-.script .next { font-size: var(--small); color: var(--muted); border-top: 1px solid var(--dim); padding-top: 10px; }
-.script .next b { color: var(--text); font-weight: 600; }
 
 .timebar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; z-index: 40; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 0 14px; background: linear-gradient(to top, rgba(246, 245, 242, .97), rgba(246, 245, 242, 0)); font-size: var(--small); }
 .timebar .scale { display: flex; gap: 2px; height: 5px; }
@@ -300,14 +289,10 @@ body.presenting .chapters { bottom: 8px; }
 .timebar .clock { all: unset; cursor: pointer; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 12ch; text-align: right; color: var(--text); }
 .timebar .clock.over { color: var(--red); }
 
-.help { position: fixed; left: 14px; bottom: 96px; z-index: 50; display: none; background: var(--bg-2); border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow); padding: 12px 16px; font-size: var(--small); }
-.help.on { display: block; }
-.help kbd { font: 600 0.92em var(--mono); background: var(--bg); border: 1px solid var(--dim); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
-.help div { margin: 4px 0; }
 aside.notes { display: none; }
 
 /* present mode: the audience sees only the pages */
-body.presenting .controls, body.presenting .script, body.presenting .timebar, body.presenting .help, body.presenting .replay { display: none !important; }
+body.presenting .controls, body.presenting .timebar, body.presenting .replay { display: none !important; }
 body.presenting { cursor: none; }
 body.presenting.cursor { cursor: default; }
 
@@ -331,12 +316,11 @@ body.presenting.cursor { cursor: default; }
   .bubble .tail { display: none; }
   .ask { grid-template-columns: 1fr; }
   .refs { columns: 1; }
-  .script { width: calc(100vw - 28px); top: auto; height: 44vh; }
   .controls { flex-wrap: wrap; justify-content: flex-end; }
 }
 @media print {
   html { scroll-snap-type: none; }
-  .controls, .script, .timebar, .help, .chapters, #hands { display: none !important; }
+  .controls, .timebar, .chapters, #hands { display: none !important; }
   .slide { page-break-after: always; }
 }
 

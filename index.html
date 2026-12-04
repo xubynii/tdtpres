@@ -505,25 +505,10 @@
 <!-- practice controls and the chapter bar -->
 <nav class="chapters" id="chapters" aria-label="Chapters"></nav>
 <div class="controls" id="controls">
-  <button type="button" id="btn-prev" title="Back (left arrow)" aria-label="Back">&larr;</button>
-  <button type="button" id="btn-next" title="Next sentence, then next page (right arrow or Space)" aria-label="Next">&rarr;</button>
-  <button type="button" id="btn-help" aria-pressed="false" title="Keys (?)">Keys</button>
-  <button type="button" id="btn-script" aria-pressed="false" title="Show or hide the script (S)">Script</button>
-  <button type="button" id="btn-hand" aria-pressed="true" title="Show or hide the pointing hand (H)">Hand</button>
   <button type="button" id="btn-timer" aria-pressed="false" title="Start or pause the timer (T)">Timer</button>
-  <button type="button" class="present" id="btn-present" title="Present full screen with no script (F)">Present</button>
+  <button type="button" class="present" id="btn-present" title="Present full screen (F)">Present</button>
 </div>
-<aside class="script" id="script" aria-live="polite"><h4 id="script-h"></h4><div class="now" id="script-now"></div><div class="next" id="script-next"></div></aside>
 <nav class="timebar" aria-label="Talk time"><div class="scale" id="scale"></div><button class="clock" id="clock" type="button" title="Start or pause the timer (T)">0:00</button></nav>
-<div class="help" id="help">
-  <div><kbd>→</kbd><kbd>Space</kbd>next sentence, then next page</div>
-  <div><kbd>←</kbd>back</div>
-  <div><kbd>S</kbd>script on or off</div>
-  <div><kbd>F</kbd>present, <kbd>Esc</kbd>back to practice</div>
-  <div><kbd>T</kbd>timer, <kbd>R</kbd>reset</div>
-  <div><kbd>B</kbd>play this page's drawing again</div>
-  <div><kbd>H</kbd>pointing hand on or off</div>
-</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
