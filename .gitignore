@@ -1,0 +1,18 @@
+# local backups made before each review round
+backup-*/
+# raw image-generation output (the cut-out stickers used by the board are in images/)
+people/*.png
+people/*.jpg
+people/*.webp
+people/raw/
+people/cut/
+# screenshots made for review
+preview/
+# Python and OS clutter
+__pycache__/
+*.pyc
+Thumbs.db
+desktop.ini
+people/**/*.png
+people/**/*.jpg
+people/**/*.webp

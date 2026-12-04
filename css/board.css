@@ -1,0 +1,818 @@
+/* Tower Design Toolkit: presentation board.
+   The toolbench site's language: paper ground, white sheets, hairlines, harbour
+   blue for what exists and what tools compute, signal amber for people and for
+   what is proposed, violet for the AI, red for a stop. Inter, with numbers in mono.
+   One message per page: a single drawing, or one large line. Practice mode shows
+   the script and the time; present mode shows only the pages. */
+
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  color-scheme: light;
+  /* the toolbench palette, under the names the drawings use */
+  --bg: #f6f5f2;        /* ground: paper */
+  --bg-2: #ffffff;      /* sheet: panel */
+  --bg-3: #efede8;
+  --text: #1f2328;      /* ink */
+  --muted: #62666d;
+  --dim: #e3e1dc;       /* line */
+  --rule: #cfccc4;      /* a hairline that has to read across a drawing */
+  --sky: #1f5f8b;       /* harbour: exists, tools compute, primary actions */
+  --sky-soft: #e4ecf2;
+  --sun: #9a5d00;       /* signal: people decide, proposed */
+  --sun-soft: #f8ecd4;
+  --band: #eda100;      /* the sky-room band: dots only, never text */
+  --orange: #9a5d00;
+  --magenta: #9a5d00;
+  --purple: #6a46a8;    /* violet: the AI */
+  --purple-soft: #ebe4f6;
+  --teal: #1f6b42;      /* good */
+  --green: #1f6b42;
+  --red: #991b1b;       /* stop */
+  --picto: #17242c;     /* pictogram ink */
+  --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --shadow-sm: 0 1px 2px rgba(31, 35, 40, .06), 0 1px 1px rgba(31, 35, 40, .04);
+  --shadow: 0 1px 2px rgba(31, 35, 40, .06), 0 8px 24px rgba(31, 35, 40, .08);
+  --pad-x: clamp(18px, 3.6vw, 64px);
+  --pad-y: clamp(14px, 3.2vh, 40px);
+  /* the one type system: statement, message, label, small */
+  --quote: clamp(2rem, 4.1vw, 4.9rem);
+  --msg: clamp(1.5rem, 2.75vw, 3.05rem);
+  --label: clamp(0.95rem, 1.15vw, 1.3rem);
+  --small: clamp(0.7rem, 0.76vw, 0.84rem);
+  --ease: cubic-bezier(.2, 0, 0, 1);
+}
+
+* { box-sizing: border-box; }
+html { scroll-snap-type: y mandatory; background: var(--bg); scrollbar-color: var(--rule) var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-weight: 400;
+  font-size: clamp(0.95rem, 1vw, 1.1rem); line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--sky); color: var(--bg-2); }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+a { color: var(--sky); }
+button { font: inherit; }
+
+/* ---------- a page ---------- */
+.slide {
+  position: relative; height: 100vh; height: 100dvh; scroll-snap-align: start; overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1.6vh;
+  padding: var(--pad-y) var(--pad-x) calc(var(--pad-y) + 68px);
+}
+body.presenting .slide { padding-bottom: calc(var(--pad-y) + 30px); }
+.slide .art { position: relative; min-height: 0; }
+.slide .art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.slide .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: end; gap: 32px; }
+.slide .msg { margin: 0; max-width: 30ch; font-weight: 700; font-size: var(--msg); line-height: 1.08; letter-spacing: -0.022em; text-wrap: balance; }
+.slide .msg em, .slide blockquote em, .qs em { font-style: normal; color: var(--sky); }
+/* bold colour highlight: the key words sit on a solid block of harbour blue, paper-coloured type */
+.slide .msg em, .slide .bubble em { color: var(--bg); background: var(--sky); padding: .02em .16em; margin: 0 -.02em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.slide .msg em.sun, .slide .bubble em.sun { background: var(--sun); }
+.slide .msg em.violet, .slide .bubble em.violet { background: var(--violet, #6a46a8); }
+.slide .src { margin: 0; justify-self: end; text-align: right; max-width: 27rem; font-size: clamp(0.64rem, 0.68vw, 0.76rem); line-height: 1.4; color: var(--muted); }
+
+/* the title page */
+.slide.title .art { position: absolute; inset: 0; }
+.slide.title .lead { position: relative; z-index: 2; align-self: start; pointer-events: none; }
+.slide.title h1 { margin: 0; font-weight: 700; font-size: clamp(2.5rem, 5.3vw, 6rem); line-height: 0.98; letter-spacing: -0.03em; }
+.slide.title h1 span { display: block; }
+.slide.title .sub { margin: 2.4vh 0 0; font-size: var(--label); max-width: 26ch; color: var(--muted); }
+.slide.title .who { margin: 1.2vh 0 0; font-size: var(--small); color: var(--muted); }
+.slide.quote.rossi blockquote { max-width: min(62vw, 1180px); }
+.slide.quote.rossi blockquote p { max-width: none; font-weight: 600; font-size: clamp(1.35rem, 2.45vw, 2.85rem); line-height: 1.22; letter-spacing: -0.015em; text-wrap: pretty; }
+.slide.quote.rossi blockquote footer { margin-top: 1.6em; font-size: var(--label); color: var(--muted); }
+.slide.rossi cite { font-style: italic; }
+.slide.title .foot { position: relative; z-index: 2; }
+.replay { font-size: var(--small); font-weight: 500; color: var(--text); background: var(--bg-2); border: 1px solid var(--dim); border-radius: 7px; padding: 6px 12px; cursor: pointer; justify-self: start; }
+.replay:hover { border-color: var(--rule); }
+
+/* one large line */
+.slide.quote blockquote { margin: 0; align-self: center; }
+.slide.quote blockquote p { margin: 0; max-width: 22ch; font-weight: 700; font-size: var(--quote); line-height: 1.06; letter-spacing: -0.028em; text-wrap: balance; }
+.slide.quote blockquote .w { display: inline-block; }
+
+/* screenshots of the tools */
+.shots { height: 100%; display: grid; gap: 1.6vw; align-items: center; align-content: center; }
+.shots.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shots.six { position: absolute; inset: 30px 0 0; height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); row-gap: 1.6vh; }
+.shots figure { margin: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; height: 100%; overflow: hidden; padding: 1px; }
+.shots.three figure { height: auto; }
+.shots img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top left; padding: 0 9px 9px 0; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; clip-path: polygon(0 0, calc(100% - 9px) 0, calc(100% - 9px) 9px, 100% 9px, 100% 100%, 9px 100%, 9px calc(100% - 9px), 0 calc(100% - 9px)); }
+.shots.three img { height: clamp(180px, 44vh, 520px); }
+.shots figcaption { font-size: var(--small); color: var(--muted); line-height: 1.35; }
+.shots figcaption b { display: block; font-size: var(--label); font-weight: 600; color: var(--text); }
+.shots figcaption i { font-style: normal; font-weight: 600; color: var(--sky); }
+
+/* the toolkit screen, with its three parts named */
+.screen { position: absolute; inset: 36px 0 0; container-type: size; display: grid; place-items: center; }
+.screen .frame { --ar: 2400 / 1154; --a: 13.8%; --b: 83.3%; position: relative; width: min(100cqw, calc(100cqh * (var(--ar)))); aspect-ratio: var(--ar); }
+.screen .frame { isolation: isolate; }
+.screen .frame::before { content: ''; position: absolute; inset: 9px -9px -9px 9px; z-index: -1; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; }
+.screen img { display: block; width: 100%; height: 100%; outline: 1px solid var(--text); }
+.screen .part { position: absolute; top: 8.5%; bottom: 0; border: 2px solid var(--sun); border-radius: 0; opacity: 0; transition: opacity 500ms var(--ease); pointer-events: none; }
+.screen .part b { position: absolute; left: 10px; top: 10px; background: var(--sun-soft); color: var(--sun); font-size: var(--small); font-weight: 600; border-radius: 4px; padding: 5px 9px; white-space: nowrap; }
+.screen .part.lit { opacity: 1; }
+.screen .veil { position: absolute; inset: 0; background: rgba(246, 245, 242, .78); border-radius: 10px; opacity: 0; transition: opacity 500ms var(--ease); pointer-events: none; }
+.slide[data-step="1"] .screen .veil { opacity: 1; clip-path: polygon(var(--a) 0, 100% 0, 100% 100%, var(--a) 100%); }
+.slide[data-step="2"] .screen .veil { opacity: 1; clip-path: polygon(0 0, var(--a) 0, var(--a) 100%, var(--b) 100%, var(--b) 0, 100% 0, 100% 100%, 0 100%); }
+.slide[data-step="3"] .screen .veil { opacity: 1; clip-path: polygon(0 0, var(--b) 0, var(--b) 100%, 0 100%); }
+.screen .stat { position: absolute; left: 16.5%; bottom: 5%; background: var(--bg-2); border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow); padding: 14px 18px; display: grid; gap: 4px; }
+.screen .stat b { font: 600 var(--msg)/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--text); }
+.screen .stat span { font-size: var(--small); color: var(--muted); }
+
+/* drawings from the competition boards: cut-outs straight on the paper, no sheet behind them */
+.lay { position: absolute; inset: 34px 0 0; display: grid; gap: 30px; align-items: center; align-content: center; justify-content: center; grid-template-columns: var(--cols, minmax(0, 1fr)); }
+.lay .col { display: grid; gap: 16px; min-width: 0; align-content: center; }
+.plate { margin: 0; min-width: 0; display: grid; gap: 10px; justify-items: center; }
+.plate img { display: block; max-width: 100%; width: auto; height: auto; max-height: var(--mh, 56vh); object-fit: contain; }
+.plate figcaption { justify-self: start; font-size: var(--small); color: var(--muted); line-height: 1.35; }
+.plate figcaption b { display: block; font-size: var(--label); font-weight: 600; color: var(--text); }
+.plate figcaption i { font-style: normal; font-weight: 600; color: var(--sky); }
+.plate.mid figcaption { justify-self: center; text-align: center; }
+.plate.bare img { mix-blend-mode: multiply; }
+.plate img[src$=".jpg"]:not(.cut) { padding: 0 9px 9px 0; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; clip-path: polygon(0 0, calc(100% - 9px) 0, calc(100% - 9px) 9px, 100% 9px, 100% 100%, 9px 100%, 9px calc(100% - 9px), 0 calc(100% - 9px)); }
+.plate.flat img[src$=".jpg"] { padding: 0; background: none; clip-path: none; }
+.plate.even img { width: 100%; height: var(--mh, 36vh); }
+.plate.even figcaption { min-height: 2.7em; display: grid; align-items: center; }
+.lay .sign { font: 500 var(--msg)/1 var(--mono); color: var(--muted); text-align: center; }
+
+/* ---------- collage, after the competition boards: halftone cut-out people, speech bubbles,
+   and a hand with a stylus that points at what is being said, one frame at a time ---------- */
+.cut { position: absolute; z-index: 3; display: block; height: var(--h, 56vh); width: auto; max-width: none; transform-origin: 50% 100%; pointer-events: none; user-select: none; }
+/* the live demo: five steps, outline only */
+.demo { list-style: none; margin: 0; padding: 0 31vw 6vh 0; position: absolute; inset: 34px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.6vw; align-content: center; }
+.demo li { position: relative; display: grid; gap: 16px; align-content: start; justify-items: start; }
+.demo b { display: grid; place-items: center; width: 2.3em; height: 2.3em; border: 1.5px solid var(--text); border-radius: 50%; font: 600 var(--demo-nfs, clamp(1.3rem, 2.3vw, 2.6rem))/1 var(--mono); }
+.demo[style*="--demo-fs"] { --demo-nfs: clamp(1rem, 1.5vw, 1.7rem); gap: 1.6vw; }
+.demo[style*="--demo-fs"] li { gap: 10px; }
+.demo span { font-size: var(--demo-fs, clamp(1rem, 1.5vw, 1.7rem)); font-weight: 600; line-height: 1.2; letter-spacing: -0.012em; }
+.demo li + li::before { content: '→'; position: absolute; left: -2.1vw; top: 1.1em; font: 500 clamp(1rem, 1.4vw, 1.5rem)/1 var(--mono); color: var(--muted); }
+.art > .open { position: absolute; left: 0; bottom: 4%; font-size: var(--small); font-weight: 600; color: var(--text); text-decoration: none; border: 1.5px solid var(--text); border-radius: 999px; padding: 8px 16px; }
+.art > .open:hover { background: var(--text); color: var(--bg); }
+.script .now p.stage { font-style: italic; }
+.cutset { position: absolute; z-index: 3; pointer-events: none; }
+/* black-and-white photographs, screened into dots of one colour on the bare paper */
+.photo { position: absolute; z-index: 0; pointer-events: none; user-select: none; width: var(--w, 40vw); height: auto; max-width: none; }
+.photo.back { z-index: 0; opacity: .9; -webkit-mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 58% 58% at 50% 50%, #000 40%, transparent 100%); }   /* no rectangle: the screen fades out at the edges */
+.slide .art, .slide .foot, .slide .lead, .slide .bubble, .slide .cutset, .slide > .cut { position: relative; z-index: 1; }
+.slide .cutset, .slide > .cut { position: absolute; z-index: 3; }
+/* a bold flat colour shape behind a figure */
+.blob { position: absolute; z-index: 0; pointer-events: none; border-radius: 50%; background: var(--sun-soft); }
+.blob.sky { background: var(--sky); } .blob.sun { background: var(--sun); } .blob.amber { background: #e3bf78; }   /* muted, restrained */
+/* vintage print: a faint paper grain over everything (SVG noise, no file) */
+body::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: .055; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+.slide.collage .foot > span { display: none; }
+.slide.collage .foot .src { justify-self: start; text-align: left; max-width: 24rem; }
+.lay > .cut { position: static; align-self: end; justify-self: end; margin-bottom: 3.4em; }
+.plate { position: relative; }
+.plate img.cut { height: var(--h, 20vh); max-height: none; max-width: none; mix-blend-mode: normal; }
+.bubble { position: relative; justify-self: start; max-width: var(--bw, 52vw); border: 1.5px solid var(--text); border-radius: 18px; background: var(--bg); padding: clamp(18px, 3.6vh, 44px) clamp(22px, 2.8vw, 52px); }
+.bubble .tail { position: absolute; left: calc(100% - 1px); top: var(--ty, 50%); width: clamp(36px, 5.4vw, 104px); height: clamp(26px, 5.6vh, 60px); overflow: visible; }
+.bubble .tail path { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+#hands { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: visible; }
+#hands .hand { position: absolute; left: 0; top: 0; height: auto; visibility: hidden; user-select: none; filter: drop-shadow(4px 6px 0 rgba(31, 35, 40, .13)); will-change: transform; }
+#hands .hand.on { visibility: visible; }
+#hands .hand img { display: block; width: 100%; height: auto; }
+.w.ink { opacity: 0; }
+/* the figures a design is checked by */
+.nums { display: flex; flex-wrap: wrap; gap: 10px clamp(18px, 2.4vw, 40px); align-items: start; padding: 4px 4px 0; }
+.nums div { display: grid; gap: 3px; }
+.nums b { font: 600 clamp(1.3rem, 2.1vw, 2.4rem)/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.nums span { font-size: var(--small); color: var(--muted); max-width: 16ch; line-height: 1.3; }
+/* survey counts: a narrow column under the controls, on the page itself (no sheet behind it) */
+.nums.survey { position: absolute; right: 3vw; top: 11vh; z-index: 3; display: grid; gap: 12px; padding: 0; width: max-content; max-width: 19ch; text-align: left; }
+.nums.survey > i { font-style: normal; font-size: var(--small); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.nums.survey span { max-width: 19ch; }
+/* checks, each with its verdict */
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.checks li { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); align-items: center; gap: 12px; background: var(--bg-2); border: 1px solid var(--dim); border-radius: 8px; box-shadow: var(--shadow-sm); padding: 9px 14px 9px 10px; }
+.checks .v { font: 600 var(--small)/1 var(--mono); text-transform: uppercase; letter-spacing: .04em; text-align: center; border-radius: 5px; padding: 7px 0; }
+.checks .pass .v { background: #e3efe8; color: var(--green); }
+.checks .chk .v { background: var(--sun-soft); color: var(--sun); }
+.checks .fail .v { background: #f6e3e3; color: var(--red); }
+.checks b { font-size: var(--label); font-weight: 600; display: block; line-height: 1.2; }
+.checks small { font: 500 var(--small)/1.3 var(--mono); color: var(--muted); }
+
+/* the closing questions, beside the code that opens the site */
+.ask { align-self: center; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .5fr); gap: 5vw; align-items: center; }
+.qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 3.4vh; counter-reset: q; }
+.qs li { counter-increment: q; display: grid; grid-template-columns: 2.4ch 1fr; font-size: clamp(1.25rem, 2.25vw, 2.5rem); font-weight: 600; line-height: 1.14; letter-spacing: -0.02em; max-width: 34ch; }
+.qs li::before { content: counter(q); color: var(--sun); font-family: var(--mono); font-weight: 700; font-size: .8em; padding-top: .12em; }
+.join { display: grid; gap: 12px; justify-items: start; }
+.join .qr { width: min(100%, 240px); aspect-ratio: 1; background: #fff; border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow-sm); padding: 12px; display: grid; place-items: center; }
+.join .qr img, .join .qr canvas { display: block; width: 100% !important; height: 100% !important; image-rendering: pixelated; }
+.join b { font-size: var(--label); font-weight: 600; }
+.join a { font-size: var(--small); color: var(--sky); word-break: break-all; }
+
+/* references */
+.slide.refs-slide { grid-template-rows: auto minmax(0, 1fr); }
+.refs-head h2 { margin: 0; font-size: var(--msg); font-weight: 700; letter-spacing: -0.022em; }
+.refs-head p { margin: 0.8vh 0 0; font-size: var(--label); color: var(--muted); }
+.refs { margin-top: 3vh; columns: 3; column-gap: 32px; font-size: var(--small); line-height: 1.45; color: var(--muted); overflow: auto; max-height: 100%; }
+.refs p { margin: 0 0 6px; break-inside: avoid; padding-left: 1.2em; text-indent: -1.2em; }
+.refs em { color: var(--text); font-style: normal; font-weight: 600; }
+
+/* ---------- drawings on the paper ground ---------- */
+svg.dwg { display: block; overflow: visible; }
+.dwg text { font-family: var(--sans); fill: var(--text); }
+.dwg .glow { filter: none; }
+.dwg .t-b { font-size: 23px; font-weight: 600; }
+.dwg .t { font-size: 21px; font-weight: 500; }
+.dwg .t-m { font-size: 17.5px; font-weight: 500; fill: var(--muted); }
+.dwg .t-s { font-size: 15.5px; font-weight: 500; fill: var(--muted); }
+.dwg .t-h { font-size: 29px; font-weight: 700; letter-spacing: -0.01em; }
+.dwg .lab { font-family: var(--mono); font-weight: 600; font-size: 15px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; fill: var(--text); }
+.dwg .t-k { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.dwg .t-n { font-size: 22px; font-weight: 500; }
+.dwg .t-by { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: .1em; fill: var(--sky); }
+.dwg .t-big { font-family: var(--mono); font-size: 58px; font-weight: 600; letter-spacing: -0.03em; }
+.dwg .t-sun { fill: var(--sun); } .dwg .t-sky { fill: var(--sky); } .dwg .t-red { fill: var(--red); } .dwg .t-mag { fill: var(--magenta); } .dwg .t-org { fill: var(--orange); } .dwg .t-pur { fill: var(--purple); } .dwg .t-teal { fill: var(--teal); }
+.dwg .ln { fill: none; stroke: var(--text); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.dwg .lo { fill: none; stroke: var(--rule); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.dwg .thick { stroke-width: 2.4px; }
+.dwg .dsh { stroke-dasharray: 6 5; }
+.dwg .s-sun { stroke: var(--sun); } .dwg .s-sky { stroke: var(--sky); } .dwg .s-mag { stroke: var(--magenta); } .dwg .s-org { stroke: var(--orange); } .dwg .s-pur { stroke: var(--purple); } .dwg .s-red { stroke: var(--red); } .dwg .s-teal { stroke: var(--teal); } .dwg .s-dim { stroke: var(--dim); } .dwg .s-muted { stroke: var(--muted); }
+.dwg .f-sun { fill: var(--sun); } .dwg .f-sky { fill: var(--sky); } .dwg .f-mag { fill: var(--magenta); } .dwg .f-org { fill: var(--orange); } .dwg .f-pur { fill: var(--purple); } .dwg .f-red { fill: var(--red); } .dwg .f-teal { fill: var(--teal); } .dwg .f-text { fill: var(--text); } .dwg .f-bg { fill: var(--bg); } .dwg .f-none { fill: none; } .dwg .f-rule { fill: var(--rule); } .dwg .f-band { fill: var(--band); }
+.dwg .card { fill: var(--bg-2); stroke: var(--rule); stroke-width: 1.35px; vector-effect: non-scaling-stroke; }
+.dwg .card.on { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.5px; }
+.dwg .card.off { fill: color-mix(in srgb, var(--sun-soft) 45%, var(--bg-2)); stroke: var(--sun); stroke-width: 1.5px; stroke-dasharray: 7 6; }
+.dwg .card.stage { fill: var(--sun-soft); stroke: var(--sun); stroke-width: 1.6px; }
+.dwg .card.you { fill: var(--purple-soft); stroke: var(--purple); stroke-width: 1.5px; stroke-dasharray: 6 5; }
+.dwg .dot { stroke: none; }
+/* what travels through a drawing: the sky-room amber, ringed in white */
+.dwg .dot.glow, .dwg .token { fill: var(--band); stroke: var(--bg-2); stroke-width: 2.5px; }
+.dwg .dot.glow.f-red { fill: var(--red); }
+/* iso faces, drawn like the site's pictograms: white faces, ink hairlines */
+.dwg .iso { stroke: rgba(255, 255, 255, .55); stroke-width: 0.8px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dwg .tw polygon { stroke: var(--picto); stroke-width: 0.9px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dwg .tw .l { fill: #e2e0da; } .dwg .tw .r { fill: #f1f0ec; } .dwg .tw .t { fill: #ffffff; }
+.dwg .ground { fill: #fbfbfa; stroke: var(--dim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.dwg .street { fill: none; stroke: var(--dim); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+
+/* ---------- one sentence at a time ---------- */
+.slide [data-focus], .slide .quiet { transition: opacity 500ms var(--ease); }
+.slide.focusing .quiet { opacity: .16; }
+.slide.focusing [data-focus]:not(.lit) { opacity: .16; }
+.slide.focusing .qs li:not(.lit) { opacity: .26; }
+.slide.focusing .screen .part:not(.lit) { opacity: 0; }
+
+/* ---------- the chapter bar: the site's tabs, laid along the bottom ---------- */
+.chapters { position: fixed; left: var(--pad-x); right: var(--pad-x); bottom: 46px; z-index: 42; display: flex; gap: 6px; transition: opacity 400ms var(--ease); }
+body.presenting .chapters { bottom: 8px; }
+.chapters.hidden { opacity: 0; pointer-events: none; }
+.chapters .ch { all: unset; flex: 1 1 0; min-width: 78px; cursor: pointer; display: grid; gap: 4px; }
+.chapters .ch-name { font-size: 0.68rem; font-weight: 600; color: rgba(98, 102, 109, .6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 400ms; }
+.chapters .ch-line { position: relative; height: 3px; border-radius: 2px; background: var(--dim); overflow: hidden; }
+.chapters .ch-line i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--rule); transition: width 500ms var(--ease); }
+.chapters .ch.here .ch-name { color: var(--text); }
+.chapters .ch.here .ch-line i { background: var(--sun); }
+.chapters .ch:focus-visible { outline: 2px solid var(--sun); outline-offset: 2px; }
+
+/* ---------- practice mode: controls, script, time ---------- */
+.controls { position: fixed; top: 12px; right: 14px; z-index: 50; display: flex; gap: 6px; }
+.controls button { font-size: var(--small); font-weight: 500; color: var(--text); background: var(--bg-2); border: 1px solid var(--dim); border-radius: 7px; padding: 7px 12px; cursor: pointer; box-shadow: var(--shadow-sm); }
+.controls button:hover { border-color: var(--rule); }
+.controls button[aria-pressed="true"] { background: var(--sky-soft); color: var(--sky); border-color: var(--sky); }
+.controls .present { background: var(--sky); border-color: var(--sky); color: var(--bg-2); font-weight: 600; }
+.controls .present:hover { border-color: var(--sky); }
+
+.script { position: fixed; top: 56px; right: 14px; bottom: 96px; z-index: 45; width: min(440px, 34vw); background: var(--bg-2); border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow); padding: 18px 20px; overflow: auto; display: none; }
+.script.on { display: block; }
+.script h4 { margin: 0 0 10px; font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.script .now { font-size: clamp(1.02rem, 1.2vw, 1.3rem); line-height: 1.5; margin: 0 0 18px; padding-left: 14px; }
+.script .now p { margin: 0 0 0.7em; color: rgba(31, 35, 40, .36); transition: color 300ms; }
+.script .now p.said { color: rgba(31, 35, 40, .56); }
+.script .now p.on { color: var(--text); }
+.script .now p.on::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--band); margin: 0 7px 2px -14px; }
+.script .next { font-size: var(--small); color: var(--muted); border-top: 1px solid var(--dim); padding-top: 10px; }
+.script .next b { color: var(--text); font-weight: 600; }
+
+.timebar { position: fixed; left: 0; right: 0; bottom: 0; height: 40px; z-index: 40; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 0 14px; background: linear-gradient(to top, rgba(246, 245, 242, .97), rgba(246, 245, 242, 0)); font-size: var(--small); }
+.timebar .scale { display: flex; gap: 2px; height: 5px; }
+.timebar .seg { all: unset; cursor: pointer; height: 5px; border-radius: 1.5px; background: var(--dim); transition: background 300ms; }
+.timebar .seg.done { background: var(--muted); }
+.timebar .seg.here { background: var(--sky); }
+.timebar .clock { all: unset; cursor: pointer; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; min-width: 12ch; text-align: right; color: var(--text); }
+.timebar .clock.over { color: var(--red); }
+
+.help { position: fixed; left: 14px; bottom: 96px; z-index: 50; display: none; background: var(--bg-2); border: 1px solid var(--dim); border-radius: 10px; box-shadow: var(--shadow); padding: 12px 16px; font-size: var(--small); }
+.help.on { display: block; }
+.help kbd { font: 600 0.92em var(--mono); background: var(--bg); border: 1px solid var(--dim); border-radius: 4px; padding: 0 5px; margin-right: 6px; }
+.help div { margin: 4px 0; }
+aside.notes { display: none; }
+
+/* present mode: the audience sees only the pages */
+body.presenting .controls, body.presenting .script, body.presenting .timebar, body.presenting .help, body.presenting .replay { display: none !important; }
+body.presenting { cursor: none; }
+body.presenting.cursor { cursor: default; }
+
+@media (max-width: 900px) {
+  html { scroll-snap-type: none; }
+  .slide { height: auto; min-height: 100vh; }
+  .slide .art { min-height: 60vh; }
+  .screen { position: relative; height: 60vh; }
+  .slide .foot { grid-template-columns: 1fr; }
+  .slide .src { justify-self: start; text-align: left; }
+  .shots.three, .shots.six { position: static; grid-template-columns: 1fr; grid-template-rows: none; }
+  .shots.six figure, .shots.three figure { height: auto; }
+  .shots img, .shots.three img { height: auto; }
+  .lay { position: static; grid-template-columns: 1fr !important; }
+  .plate img, .plate.wide img { max-height: none; height: auto; }
+  .lay .sign { display: none; }
+  .slide > .cut, .cutset, .lay > .cut, #hands { display: none; }
+  .demo { position: static; grid-template-columns: 1fr; padding: 0; }
+  .demo li + li::before { display: none; }
+  .art > .open { position: static; display: inline-block; margin-top: 16px; }
+  .bubble .tail { display: none; }
+  .ask { grid-template-columns: 1fr; }
+  .refs { columns: 1; }
+  .script { width: calc(100vw - 28px); top: auto; height: 44vh; }
+  .controls { flex-wrap: wrap; justify-content: flex-end; }
+}
+@media print {
+  html { scroll-snap-type: none; }
+  .controls, .script, .timebar, .help, .chapters, #hands { display: none !important; }
+  .slide { page-break-after: always; }
+}
+
+/* ---------- the toolbench site's own diagrams, in its own drawing language (rules copied from tower-tools-hub.html, scoped) ---------- */
+.tb { --sheet: var(--bg-2); --ink: var(--text); --line: var(--dim); --harbour: var(--sky); --harbour-soft: var(--sky-soft); --signal: var(--sun); --signal-soft: var(--sun-soft); --violet: var(--purple); --violet-soft: var(--purple-soft); --stop: var(--red); --ground: var(--bg); --display: var(--sans); --body: var(--sans); --picto-ink: var(--picto); --halo: var(--bg); }
+.tb > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tb .v2info { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-height: 56px; font-size: 15px; display: flex; flex-direction: column; gap: 8px; }
+.tb .v2info > b { font: 600 19px var(--display); }
+.tb .v2dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+.tb .v2dl dt { font-weight: 600; }
+.tb .v2dl dd { margin: 0; color: var(--muted); }
+.tb .v2-ground { stroke: var(--ink); stroke-width: 2.5; }
+.tb .v2-main { stroke: var(--ink); stroke-width: 7; fill: none; stroke-linecap: round; }
+.tb .v2-ink-f { fill: var(--ink); }
+.tb .v2-acc-f { fill: var(--signal); }
+.tb .v2-loop { stroke: var(--signal); stroke-width: 1.8; stroke-dasharray: 6 5; fill: none; }
+.tb .v2-ring { stroke: var(--ink); stroke-width: 3.5; fill: none; }
+.tb .v2-bracket { stroke: var(--muted); fill: none; stroke-width: 1.2; }
+.tb .v2-cap { fill: var(--muted); font: 500 13px var(--body); }
+.tb .v2-cap.acc { fill: var(--signal); font-weight: 600; }
+.tb .v2-num { fill: var(--ink); font: 600 14px var(--mono); }
+.tb .v2-lab { fill: var(--ink); font: 600 14px var(--display); }
+.tb .v2-who-p { fill: var(--signal); stroke: var(--sheet); stroke-width: 2.5; }
+.tb .v2-who-t { fill: var(--sheet); stroke: var(--harbour); stroke-width: 2.5; }
+.tb .v2-lanek { fill: var(--signal); font: 700 16px var(--mono); }
+.tb .v2-lanet { fill: var(--ink); font: 500 14px var(--body); }
+.tb .v2-laneline { stroke: var(--ink); stroke-width: 2; opacity: .55; }
+.tb .v2-drop { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; opacity: 0; }
+.tb .v2-node { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.tb svg.v2-focus .v2-step, .tb svg.v2-focus .v2-lane, .tb svg.v2-focus .v2-tool, .tb svg.v2-focus .v2-cnode, .tb svg.v2-focus .v2-col { opacity: .22; transition: opacity .2s; }
+.tb svg.v2-focus .on { opacity: 1 !important; }
+.tb svg.v2-focus .v2-lane.on .v2-laneline { stroke: var(--signal); opacity: 1; stroke-width: 3.5; }
+.tb svg.v2-focus .v2-lane.on .v2-node { fill: var(--signal); stroke: var(--signal); }
+.tb svg.v2-focus .v2-drop.on { opacity: 1; stroke: var(--signal); stroke-width: 1.5; }
+.tb .v2-colline { stroke: var(--line); stroke-dasharray: 2 5; }
+.tb .v2-cityband { fill: var(--signal-soft); opacity: .7; }
+.tb .v2-sep { stroke: var(--line); }
+.tb .v2-toolname { fill: var(--ink); font: 600 15px var(--display); }
+.tb .v2-tool.team .v2-toolname, .tb .v2-tool.mate .v2-toolname { fill: var(--harbour); }
+.tb .v2-tool.hub .v2-toolname { fill: var(--signal); }
+.tb .v2-track { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.tb .v2-track.part { stroke-width: 2; stroke-dasharray: 3 5; }
+.tb .v2-stop-full { fill: var(--ink); }
+.tb .v2-stop-part { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.tb .v2-tool.hub .v2-track, .tb .v2-tool.hub .v2-stop-full { stroke: var(--signal); fill: var(--signal); }
+.tb .v2-end { stroke: var(--stop); stroke-width: 4; stroke-linecap: round; }
+.tb .v2-stoptx { fill: var(--stop); font: 500 13px var(--body); }
+.tb svg.v2-focus .v2-tool.on .v2-track { stroke: var(--signal); }
+.tb svg.v2-focus .v2-tool.on .v2-stop-full { fill: var(--signal); }
+.tb .v2-hub { fill: var(--signal-soft); stroke: var(--signal); stroke-width: 1.5; }
+.tb .v2-hubt { fill: var(--ink); font: 700 18px var(--display); }
+.tb .v2-cbg { fill: var(--sheet); stroke-width: 2.5; }
+.tb .v2-cbg, .tb .v2-cnode.code .v2-cbg { stroke: var(--ink); }
+.tb .v2-cnode.you .v2-cbg, .tb .v2-cbg.you { stroke: var(--signal); fill: var(--signal-soft); }
+.tb .v2-cnode.ai .v2-cbg, .tb .v2-cbg.ai { stroke: var(--violet); fill: var(--violet-soft); stroke-dasharray: 5 4; }
+.tb .v2-cnode.tool .v2-cbg, .tb .v2-cbg.tool { stroke: var(--harbour); fill: var(--harbour-soft); }
+.tb .v2-lab.you { fill: var(--signal); }
+.tb .v2-lab.ai { fill: var(--violet); }
+.tb :is(.v2-cap, .tb .v2-lab, .tb .v2-num, .tb .v2-elab, .tb .v2-elab2, .tb .v2-toolname, .tb .v2-stoptx, .tb .v2-lanek, .tb .v2-lanet, .tb .tdt-note) { paint-order: stroke fill; stroke: var(--halo, var(--sheet)); stroke-width: 4px; stroke-linejoin: round; }
+.tb :is(.v2-hubt, .tb .tdt-inhub, .tb .tdt-switch text, .tb .v2-gate text, .tb .tdt-pill-group text, .tb .tdt-stage-card-group text) { stroke: none; }
+.tb.v2D .v2-lab { font-size: 15px; }
+.tb.v2D .v2-cap { font-size: 14px; }
+.tb.v2D .v2-num { font-size: 15px; }
+.tb.v2D .v2-elab { font-size: 14px; }
+.tb.v2D .v2-elab2 { font-size: 12.5px; }
+.tb .v2-dedge { stroke: var(--ink); stroke-width: 2; fill: none; }
+.tb .v2-elab { fill: var(--ink); font: 600 15px var(--body); }
+.tb .v2-elab2 { fill: var(--muted); font: 500 13.5px var(--body); }
+.tb .v2-elab.acc, .tb .v2-elab2.acc { fill: var(--signal); }
+.tb .v2-lab.nope, .tb .v2-cap.nope, .tb .v2-elab2.nope { fill: var(--stop); }
+.tb .v2-fence { fill: color-mix(in srgb, var(--stop) 5%, transparent); stroke: var(--stop); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.tb .v2-nope { fill: var(--sheet); stroke: var(--stop); stroke-width: 1.2; }
+.tb .v2-never { stroke: var(--stop); stroke-width: 2; stroke-dasharray: 3 5; fill: none; }
+.tb .v2-gate rect { fill: var(--signal-soft); stroke: var(--signal); stroke-width: 1.5; }
+.tb .v2-gate .v2-num { fill: var(--signal); }
+.tb svg.v2-focus .v2-dnode, .tb svg.v2-focus .v2-dedge-g, .tb svg.v2-focus .v2-gate, .tb svg.v2-focus .v2-nogo-g { opacity: .2; transition: opacity .2s; }
+.tb svg.v2-focus .v2-dedge-g.on .v2-dedge { stroke: var(--signal); stroke-width: 3.5; }
+.tb svg.v2-focus .v2-dedge-g.on .v2-loop { stroke-width: 3; }
+.tb svg.v2-focus .v2-gate.on rect { fill: var(--signal); }
+.tb svg.v2-focus .v2-gate.on text { fill: var(--sheet); }
+.tb .v2steps { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.tb a.img-link::after { content: "\2197"; position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 999px; background: rgba(23,36,44,.78); color: #fbfcfb; font: 600 14px var(--body); opacity: 0; transition: opacity .15s; }
+.tb a.img-link:hover::after { opacity: 1; }
+.tb .tdt-link, .tb .tdt-web, .tb .tdt-spoke, .tb .tdt-analysis-spoke, .tb .tdt-wire, .tb .tdt-path-a, .tb .tdt-path-b { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tb .tdt-link { stroke: var(--ink); stroke-width: 3; }
+.tb .tdt-web { stroke: var(--line); stroke-width: 1.2; }
+.tb .tdt-spoke { stroke: var(--ink); stroke-width: 2.4; opacity: .76; }
+.tb .tdt-analysis-spoke { stroke: var(--line); stroke-width: 1.25; }
+.tb .tdt-wire { stroke: var(--harbour); stroke-width: 2.2; }
+.tb .tdt-path-a { stroke: var(--signal); stroke-width: 4; }
+.tb .tdt-path-b { stroke: var(--harbour); stroke-width: 4; stroke-dasharray: 8 6; }
+.tb .tdt-arrow-ink { fill: var(--ink); }
+.tb .tdt-arrow-signal { fill: var(--signal); }
+.tb .tdt-arrow-harbour { fill: var(--harbour); }
+.tb .tdt-arrow-stop { fill: var(--stop); }
+.tb .tdt-field { fill: var(--signal-soft); fill-opacity: .42; stroke: var(--signal); stroke-width: 1.5; stroke-dasharray: 7 6; }
+.tb .tdt-panel-bg, .tb .tdt-rowbox, .tb rect.tdt-card, .tb path.tdt-card, .tb rect.tdt-canvas, .tb path.tdt-canvas { fill: var(--sheet); stroke: var(--line); stroke-width: 1.35; }
+.tb .tdt-library { fill: var(--ground); stroke: var(--line); stroke-width: 1.25; }
+.tb .tdt-stage-card { fill: var(--sheet); stroke: var(--signal); stroke-width: 1.6; }
+.tb .tdt-pill { fill: var(--harbour-soft); stroke: var(--harbour); stroke-width: 1.35; }
+.tb .tdt-port { fill: var(--harbour); stroke: var(--sheet); stroke-width: 1.5; }
+.tb .tdt-hit { fill: var(--sheet); fill-opacity: 0; pointer-events: all; }
+.tb .iso-f { fill: var(--sheet); stroke: var(--picto-ink); stroke-width: .26; stroke-linejoin: round; stroke-linecap: round; }
+.tb .iso-l { fill: none; stroke: var(--picto-ink); stroke-width: .26; stroke-linejoin: round; stroke-linecap: round; }
+.tb .iso-d { stroke-dasharray: 1.2 .9; }
+.tb .tdt-node .v2-cbg, .tb .tdt-output .v2-cbg { fill: var(--sheet); stroke: var(--ink); }
+.tb .tdt-stage .v2-cbg { fill: var(--signal-soft); stroke: var(--signal); }
+.tb .tdt-analysis .v2-cbg { fill: var(--harbour-soft); stroke: var(--harbour); }
+.tb .tdt-analysis.tdt-dashed .v2-cbg { fill: var(--violet-soft); stroke: var(--violet); stroke-dasharray: 6 5; }
+.tb .tdt-role-legend text, .tb text.tdt-role-legend { fill: var(--muted); font: 500 13px var(--body); }
+.tb .tdt-entry text, .tb text.tdt-entry { fill: var(--signal); font: 600 13px var(--body); }
+.tb .tdt-entry path, .tb path.tdt-entry, .tb .tdt-entry line, .tb line.tdt-entry { fill: none; stroke: var(--signal); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tb .tdt-entry circle, .tb circle.tdt-entry { fill: var(--signal); stroke: var(--sheet); stroke-width: 1.5; }
+.tb .tdt-stop text, .tb text.tdt-stop { fill: var(--stop); font: 600 13px var(--body); }
+
+/* a little larger on the board than on the site: the pictogram diagrams fill the page */
+.tb.v2A .v2-cap, .tb.v2B .v2-cap { font-size: 19px; } .tb.v2A .v2-num, .tb.v2B .v2-num { font-size: 20px; } .tb.v2A .v2-lab { font-size: 20px; }
+.tb.v2D .v2-cap, .tb.v2D .v2-elab { font-size: 16px; } .tb.v2D .v2-lab { font-size: 17px; } .tb.v2D .v2-elab2 { font-size: 14px; }
+.tb .tdt-role-legend { display: none; }   /* the page's own source line names the colours */
+
+/* ---------- the collage takes part in the steps: pieces arrive on their sentence (data-enter), leave (data-leave),
+   light with it (data-focus) and the hand points at them ---------- */
+.wait { visibility: hidden !important; opacity: 0 !important; }
+.slide.focusing .cut[data-focus]:not(.lit), .slide.focusing .cutset [data-focus]:not(.lit) { opacity: .3; }
+.cut[data-focus] { transition: opacity 500ms var(--ease), scale 250ms steps(2, end); }
+/* layout adjustments (set from the adjust page): --ax/--ay move, --as scales, --fs sets a font size */
+/* (4 Dec review: moves go through margins, not the translate property, which GSAP reads into its own transform and doubled) */
+[data-adj] { margin-left: var(--ax, 0px); margin-top: var(--ay, 0px); margin-bottom: calc(-1 * var(--ay, 0px)); scale: var(--as, 1); }
+[data-adj][style*="--fs"] { font-size: var(--fs); }
+.cut.lit { scale: calc(var(--as, 1) * 1.04); }
+.slide.focusing .bubble[data-focus]:not(.lit) { opacity: .45; }   /* the line stays readable while the pieces around it take their turn */
+.float { position: absolute; z-index: 2; margin: 0; }
+.float img { display: block; width: 100%; height: auto; }
+.cutset .piece { position: absolute; z-index: 2; left: 50%; bottom: 0; height: 100%; width: auto; translate: calc(-50% + var(--ax, 0px)) var(--ay, 0px); pointer-events: none; }
+.pictos { position: absolute; z-index: 2; left: 0; bottom: 12vh; display: flex; gap: .4vw; width: 56vw; }
+.pictos figure { margin: 0; flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.pictos img { width: 3.4vw; height: 3.4vw; }
+.pictos b { font: 600 clamp(.6rem, .72vw, .85rem)/1 var(--mono); color: var(--text); }
+.pictos span { font-size: clamp(.58rem, .66vw, .78rem); color: var(--muted); text-align: center; line-height: 1.15; }
+.slide.quote.rossi blockquote.aside { max-width: min(52vw, 1000px); }
+.slide.quote .bubble.top { align-self: start; margin-top: 3vh; }
+
+/* ---------- revisions from Sinnie's notes, 4 Dec 2026 ---------- */
+/* title: blue and smaller */
+.slide.title h1 { color: var(--sky); font-size: clamp(2rem, 3.9vw, 4.4rem); }
+/* source lines leave the pages: they are collected on the "Sources by page" page at the end */
+.slide:not(.refs-slide) .foot .src { display: none; }
+/* the toolbench pictograms, wherever a diagram uses them (symbols live in #iso-icon-defs) */
+/* (selectors stay flat: inside a <use> only the symbol's own classes match, but the node's --pc-* variables inherit in) */
+.iso-f { fill: var(--pc-light, var(--bg-2, #fff)); stroke: var(--pc-dark, var(--picto)); stroke-width: var(--pc-sw, .26); stroke-linejoin: round; stroke-linecap: round; }
+.iso-l { fill: none; stroke: var(--pc-dark, var(--picto)); stroke-width: var(--pc-sw, .26); stroke-linejoin: round; stroke-linecap: round; }
+.iso-d { stroke-dasharray: 1.2 .9; }
+/* (4 Dec: the pages-8-and-9 harbour-blue override went when the diagrams took the Board 1 kit colours, see the b1 block) */
+/* Rossi page: the skyline elevation runs along the foot of the page */
+.slide.quote.rossi .skyline { left: 2vw; right: 2vw; bottom: 12vh; width: auto; }
+.slide.quote.rossi .skyline img { mix-blend-mode: multiply; }
+/* Four points of view: each figure with its own speech bubble */
+.voices { position: absolute; inset: 0 0 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6vw; align-items: end; }
+.voice { margin: 0; min-width: 0; display: grid; justify-items: center; gap: 1.4vh; align-self: stretch; grid-template-rows: 1fr auto; }
+.voice .bubble { align-self: end; justify-self: stretch; max-width: none; padding: 1.6vh 1.2vw; font-size: clamp(.8rem, 1.05vw, 1.25rem); line-height: 1.35; }
+.voice .bubble b { display: block; font-size: var(--small); color: var(--sky); margin-bottom: .5vh; }
+.voice .bubble p { margin: 0; }
+.voice .bubble .tail { left: 46%; top: calc(100% - 1px); width: clamp(22px, 2.2vw, 40px); height: clamp(18px, 2.6vh, 32px); }
+.voice .cut { position: relative; z-index: 3; height: min(40vh, 22vw); }
+/* Beyond one tower: the view-cone study fills the page */
+.slide .plate.fullpage { position: absolute; inset: 0 0 auto 0; justify-items: stretch; }
+.slide .plate.fullpage img { width: 100%; max-height: none; height: auto; }
+/* Questions page without the list: the code stands alone */
+.ask.solo { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+
+/* Sources by page: 31 entries, four columns */
+#s32 .refs { column-count: 4; column-gap: 2vw; font-size: 0.7em; }
+#s32 .refs p { break-inside: avoid; }
+
+/* title: Plan Voisin layout (ground plate, tower blocks, low city ring) */
+.dwg .vs-ground { fill: none; stroke: none; }
+.dwg .vs-block { fill: #fbfaf8; stroke: var(--picto); stroke-opacity: .55; stroke-width: .6px; vector-effect: non-scaling-stroke; }
+.dwg .vs-block.vs-ours { fill: var(--sky-soft); stroke: var(--sky); stroke-opacity: .6; }
+.dwg .vs-path { fill: none; stroke: var(--picto); stroke-opacity: .3; stroke-width: .5px; vector-effect: non-scaling-stroke; }
+.dwg .vs { stroke: var(--picto); stroke-opacity: .7; stroke-width: .5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.dwg .vs-t { fill: #fbfaf8; } .dwg .vs-x { fill: #e3e1dc; } .dwg .vs-y { fill: #f0efeb; }
+/* title: the city fills the page, so no clouds; the city away from the grid is lighter */
+#s01 .photo.back { display: none; }   /* the title gets the sky from .slide::before below, laid over the city */
+.dwg .low.far { opacity: .55; }
+.dwg .vs-block.far { stroke-opacity: .3; }
+
+/* the blue halftone sky (images/p-clouds.png) behind every page, top right, as on the title (Sinnie, 4 Dec: "i want the blue dot bg to be on all the pages") */
+/* 4 Dec, later: "make it an image of vancouver dt skyline, with mountains and cloud behind" — images/p-skyline.png (people/gen.ps1 -name S,
+   then make.photo('S','p-skyline','harbour', width 2400, pitch 7, gamma .45)) runs the full page width; the water fades out above the headline */
+.slide::before { content: ''; position: absolute; z-index: 0; pointer-events: none; left: 0; width: 100vw; aspect-ratio: 3 / 2; top: -12vh;
+  background: url(../images/p-skyline.png) center top / 100% auto no-repeat; opacity: .38;   /* soft, so the diagrams stay clear */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 48%, transparent 72%); mask-image: linear-gradient(to bottom, #000 0, #000 48%, transparent 72%); }
+.slide.refs-slide::before { display: none; }   /* the sources pages stay plain */
+.slide > img.photo.back[src*="p-clouds"] { display: none; }   /* the pages' own cloud cut-outs give way to the skyline */
+#s01::before { opacity: .55; }   /* the title: the skyline lies under the city, which is drawn see-through, like a line drawing on blue dot paper */
+#s01 .dwg .vs-block { fill: #fbfaf8; fill-opacity: .25; }
+#s01 .dwg .vs-t { fill-opacity: .55; } #s01 .dwg .vs-x, #s01 .dwg .vs-y { fill-opacity: .7; }
+/* ---------- the toolbench diagrams in the Board 1 icon style (Sinnie, 4 Dec 2026: "update the old diagrams from toolbench
+   to match the style on the boards"): flat-colour iso icons with a darker outline of the same hue on grey plates, the
+   kit's five colours, no node circles. Colour per node: --pc main, --pc-light top faces, --pc-side right faces, --pc-dark outline. ---------- */
+.b1-cyan    { --pc: #00A9D5; --pc-light: #C4EAF4; --pc-side: #0A93B9; --pc-dark: #077E9B; --pc-soft: #D9F1F8; }
+.b1-coral   { --pc: #FF6B49; --pc-light: #FFD6CA; --pc-side: #E55B3D; --pc-dark: #B84F38; --pc-soft: #FFE6DE; }
+.b1-yellow  { --pc: #F4C42F; --pc-light: #FBEBB0; --pc-side: #DDAB20; --pc-dark: #A67C10; --pc-soft: #FCF2CF; }
+.b1-purple  { --pc: #8A5CF6; --pc-light: #DED3FC; --pc-side: #7A4CE6; --pc-dark: #5A36B5; --pc-soft: #ECE5FD; }
+.b1-magenta { --pc: #E045C2; --pc-light: #F7C8EE; --pc-side: #C938AB; --pc-dark: #9A2A84; --pc-soft: #FADCF3; }
+.b1-ink     { --pc: #6b7580; --pc-light: #dde1e5; --pc-side: #59636d; --pc-dark: #2a3239; --pc-soft: #e9ecef; }
+/* the toolbench diagrams' own accents follow the kit: coral = people / proposed, cyan = tools, purple = the AI, coral-dark = stop */
+.tb.b1 { --signal: #B84F38; --signal-soft: #FFE6DE; --harbour: #077E9B; --harbour-soft: #D9F1F8; --violet: #5A36B5; --violet-soft: #ECE5FD; --stop: #B84F38; --plate: #EFF1F4; }
+/* the icons: faces, outlines, plates */
+/* 4 Dec, second review: "decrease lineweight to thin and add a thicker outline around" (do this for all slides): the inner
+   lines are hairlines; a dark silhouette copy of the icon (g.b1-sil, js/board1-icons.js) sits under it as the outline */
+.b1-t { fill: var(--pc-light, #ddd); stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-l { fill: var(--pc, #999); stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-r { fill: var(--pc-side, #777); stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-w { fill: #fdfdfd; stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-ws { fill: #e9ecef; stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-f { fill: var(--pc, #999); fill-opacity: .35; stroke: none; }
+.b1-o { fill: none; stroke: var(--pc-dark, #333); stroke-width: .4; stroke-linejoin: round; stroke-linecap: round; }
+.b1-k { fill: none; stroke: var(--pc-dark, #333); stroke-width: .8; stroke-linejoin: round; stroke-linecap: round; }
+.b1-wk { fill: none; stroke: #fdfdfd; stroke-width: 1.1; stroke-linecap: round; }
+.b1-kf { fill: var(--pc, #999); stroke: var(--pc-dark, #333); stroke-width: .3; stroke-linejoin: round; }
+.b1-sil * { fill: var(--pc-dark, #333) !important; fill-opacity: 1 !important; stroke: var(--pc-dark, #333) !important; stroke-width: 1.6 !important; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: none !important; }
+.b1-sil :is(.b1-o, .b1-k, .b1-wk, .b1-f) { display: none; }
+.b1-d { stroke-dasharray: 1.3 1; }
+.b1-sun { fill: #F4C42F; stroke: #A67C10; stroke-width: .5; }
+.b1-pt { fill: #EFF1F4; stroke: #C9CFD6; stroke-width: .35; stroke-linejoin: round; }
+.b1-pl { fill: #E2E7EA; stroke: #C9CFD6; stroke-width: .35; stroke-linejoin: round; }
+.b1-pr { fill: #D3D9DF; stroke: #C9CFD6; stroke-width: .35; stroke-linejoin: round; }
+/* the toolbench's hairline iso pictograms take the same colouring and a plate */
+.b1-cyan, .b1-coral, .b1-yellow, .b1-purple, .b1-magenta, .b1-ink { --pc-sw: .55; }   /* the hairline pictograms' lines, a little heavier in colour */
+/* the node circles go: the icon and its plate are the node */
+.tb.b1 .v2-cbg:not(.b1-dot), .tb.b1 .v2-hub { fill: none; stroke: none; }
+.tb.b1 .b1-dot { fill: var(--pc); stroke: none; stroke-dasharray: none; }
+.tb.b1 .v2-who-p { fill: #FF6B49; stroke: var(--sheet); }
+.tb.b1 .v2-who-t { fill: var(--sheet); stroke: #00A9D5; }
+.tb.b1 .v2-cityband { fill: #FFE6DE; opacity: .9; }
+.tb.b1 .v2-lab.you { fill: #B84F38; } .tb.b1 .v2-lab.ai { fill: #5A36B5; }
+.tb.b1 .v2-gate rect { fill: #FFE6DE; stroke: #FF6B49; }
+.tb.b1 .v2-gate .v2-num { fill: #B84F38; }
+.tb.b1 .v2-main { stroke-width: 5; }
+.tb.b1 svg.v2-focus .v2-gate.on rect { fill: #FF6B49; }
+.tb.b1 .tdt-link, .tb.b1 .v2-dedge { stroke: #2a3239; }
+.tb.b1 .tdt-wire { stroke: #00A9D5; }
+/* the step strip on the pain-points page: people steps coral, tool steps cyan */
+.pictos figure { --pc: #FF6B49; --pc-light: #FFD6CA; --pc-side: #E55B3D; --pc-dark: #B84F38; }
+.pictos figure:nth-child(n+3):nth-child(-n+7), .pictos figure:nth-child(13) { --pc: #00A9D5; --pc-light: #C4EAF4; --pc-side: #0A93B9; --pc-dark: #077E9B; }
+.pictos svg.b1-ic { width: 3.6vw; height: 3.6vw; overflow: visible; }
+.tb.b1 .tdt-switch { display: none; }   /* the site's basic/advanced toggle sat inside the hub circle; the hub is a plate now */
+
+/* ---------- review, 4 Dec 2026 (Sinnie's adjustment notes): hands, order, legibility ---------- */
+/* a stronger halo behind every label on the diagrams, as on the "why one platform" page (Sinnie: "i like what u did here to make the words more legible, replicate it for the other slides") */
+.tb :is(.v2-cap, .v2-lab, .v2-num, .v2-elab, .v2-elab2, .v2-toolname, .v2-stoptx, .v2-lanek, .v2-lanet, .tdt-note, .v2-hubt, .tdt-inhub) { paint-order: stroke fill; stroke: var(--halo, var(--sheet)); stroke-width: 7px; stroke-linejoin: round; }
+.dwg :is(.t-b, .t-m, .t-s, .t, .t-k, .t-n) { paint-order: stroke fill; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+/* 4 Dec, second review: "on white background, the text doesnt need the white outline": no halo inside a white card, chip or panel */
+.dwg :is(.pop, .pl, .hd, .win, .ph) :is(.t-b, .t-m, .t-s, .t, .t-k, .t-n), .dwg .tl, .tb .tdt-row.boxed text { stroke: none; }
+/* the rule books light while the pen is on them */
+.dwg [data-focus].hit .card { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 2px; }
+.dwg [data-focus].hit .lead { stroke: var(--sky); stroke-dasharray: none; stroke-width: 2px; }
+/* the building section on the rule-books page: white fill, hatched core */
+.dwg .sec-fill { fill: #fff; stroke: none; }
+.dwg .sec-core { stroke: none; }
+/* the amber disc behind the model-holder is screened into dots, like the photographs */
+.blob.dots { background: radial-gradient(circle, #e3bf78 0 .9px, transparent 1.25px) 0 0 / 4px 4px; -webkit-mask-image: radial-gradient(circle, #000 60%, transparent 100%); mask-image: radial-gradient(circle, #000 60%, transparent 100%); }   /* 4 Dec, second review: "make this dot into small dots too" */
+/* a cut-out turned to face the other way */
+.cut.flip { scale: calc(var(--as, 1) * -1) var(--as, 1); }
+.cut.flip.lit { scale: calc(var(--as, 1) * -1.04) calc(var(--as, 1) * 1.04); }
+/* the demo strip: this page's step is coloured from the start, and brighter when spoken */
+/* 4 Dec, second review: "make this more prominent do a solid blue fill with white number instead" (all demo pages); the page's own
+   step is solid from the first frame (it no longer waits on the data-focus transition: "why does 3 show up later than the other steps") */
+.demo li.now b, .demo li.lit b { background: var(--sky); border-color: var(--sky); color: #fff; }
+.demo li.now span { color: var(--sky); }
+.demo li.now { opacity: 1 !important; transition: none; }
+.demo li.now.lit b { box-shadow: 0 0 0 4px var(--sky-soft); }
+.slide.focusing .demo li:not(.lit) { opacity: .5; }
+/* the pictogram symbols may draw past their box (a marker above a chip) */
+#iso-icon-defs symbol, #b1-icon-defs symbol, .tb use.tdt-ic, .tb use.b1-ic { overflow: visible; }
+/* the view-cone study fills the whole page (Sinnie: "update this drawing to fill up the page") */
+.slide .plate.fullpage.cover { inset: 0; height: 100%; }
+.slide .plate.fullpage.cover img { height: 100%; object-fit: cover; object-position: center 40%; }
+/* the closing page: the street photograph takes the right half and fades into the page; the code sits on a white panel */
+.photo.back.half { right: 0; top: 0; bottom: 0; width: 52vw; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 38%); mask-image: linear-gradient(to right, transparent 0, #000 38%); }
+.ask.solo .join { background: #fff; border: 1px solid var(--dim); border-radius: 14px; padding: 2.4vh 1.8vw; box-shadow: var(--shadow-sm); }
+/* the next-steps hub */
+.dwg .hub .card { fill: var(--bg-2); }
+/* the closing page's panel sits above the skyline wash */
+.ask { position: relative; z-index: 1; }
+
+/* ---------- second review, 4 Dec 2026 (Sinnie's adjustment notes on the published board) ---------- */
+/* the Rossi quote in an architect's face, set apart from the board's Inter ("choose a more architect font here to differentiate"): Jost, a Futura */
+.slide.quote.rossi blockquote p { font-family: "Jost", "Futura", "Century Gothic", "Avenir Next", sans-serif; font-weight: 400; letter-spacing: 0; }
+/* the pain-point pages look up at the sky between towers instead of the skyline ("i'd like to have a pedestrian view up to this sky with towers around") */
+#s03::before, #s04::before, #s07::before, #s08::before { background-image: url(../images/p-lookup.png); opacity: .24; }
+/* 4 Dec, third review: "a different background for each section" (Codex-generated black-and-white photographs, dot-screened in
+   harbour blue like the skyline: people/gen.ps1 -name BP/BT/BD/BN, make.photo(…, 'harbour', 2400, pitch 7, gamma .45)).
+   The question keeps the skyline; the pain points look up between towers; the rest by chapter. */
+.slide[data-chapter="Pain points and background research"]::before { background-image: url(../images/p-lookup.png); opacity: .24; }
+.slide[data-chapter="The proposal"]::before { background-image: url(../images/p-proposal.png); opacity: .24; }
+.slide[data-chapter="The toolkit now and demo"]::before { background-image: url(../images/p-toolkit.png); opacity: .24; }
+.slide[data-chapter="Three tower designs"]::before { background-image: url(../images/p-designs.png); opacity: .24; }
+.slide[data-chapter="Reflection"]::before { background-image: url(../images/p-reflect.png); opacity: .24; }
+.slide[data-chapter="Next"]::before { background-image: url(../images/p-next.png); opacity: .24; }
+#s03 .photo.back { display: none; }
+/* an eyebrow over the message: "Pain point", "Our proposal" */
+.eyebrow { display: block; margin: 0 0 .55em; font-size: var(--small); font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--sun); }
+.msg .eyebrow { font-family: var(--sans); letter-spacing: .09em; }
+p.eyebrow { position: absolute; left: 0; top: 0; z-index: 2; }
+.slide.quote.collage .eyebrow.top { position: relative; margin-bottom: 1.4vh; }
+/* the four tools page: a tab in the kit's colour on each window, white title ("make the tab a different color for each") */
+.dwg .tab { fill: var(--pc, var(--sky)); stroke: none; }
+.dwg .tab-t { fill: #fff; stroke: none; }
+.dwg .tab-dot { fill: rgba(255, 255, 255, .7); }
+.dwg .rt-t { font-size: 13.5px; }
+.dwg [data-focus].hit .win, .dwg [data-focus].lit .win { filter: drop-shadow(0 0 0 var(--sky)) drop-shadow(0 6px 10px rgba(31, 95, 139, .3)); }
+/* the building section on the rule-books page */
+.dwg .sec-slab { fill: var(--rule); stroke: none; }
+.dwg .sec-slab.fl { fill: var(--text); }
+.dwg .shaft { fill: none; }
+/* the "why one platform" ellipse, screened into dots like the photographs ("make the white fill a dotted thing too") */
+.tb .tdt-rowbox.dots { fill: url(#tdtWhy-dots); }
+/* the tool library drawn after the toolkit's start page: five phase panels, white tiles */
+.dwg .phpanel { fill: rgba(255, 255, 255, .55); stroke: rgba(255, 255, 255, .9); stroke-width: 1.2px; }
+.dwg .ph .t-b { fill: var(--pc-dark); font-size: 20px; }
+.dwg .ph .t-s { fill: var(--pc-dark); opacity: .8; }
+.dwg .phdot { fill: var(--pc); }
+.dwg .card.tile { fill: #fff; stroke: #e6e4df; stroke-width: 1px; }
+.dwg .card.tile.on { stroke: var(--sky); stroke-width: 1.6px; }
+.dwg .tl { fill: var(--text); font-size: 12.5px; font-weight: 500; }
+.dwg [data-focus].hit .card.tile, .dwg [data-focus].lit .card.tile { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 2px; }
+/* four points of view: each a colour of the kit, and the bubble that is speaking lights (figures.js, FIGS.voices) */
+.voice:nth-child(1) { --vc: #00A9D5; --vc-soft: #D9F1F8; --vc-dark: #077E9B; }
+.voice:nth-child(2) { --vc: #FF6B49; --vc-soft: #FFE6DE; --vc-dark: #B84F38; }
+.voice:nth-child(3) { --vc: #F4C42F; --vc-soft: #FCF2CF; --vc-dark: #A67C10; }
+.voice:nth-child(4) { --vc: #8A5CF6; --vc-soft: #ECE5FD; --vc-dark: #5A36B5; }
+.voice .bubble { background: var(--vc-soft); border-color: var(--vc-dark); transition: background 260ms var(--ease), box-shadow 260ms var(--ease), transform 260ms var(--ease); }
+.voice .bubble .tail path { fill: var(--vc-soft); stroke: var(--vc-dark); }
+.voice .bubble b { color: var(--vc-dark); }
+.voice .bubble.hi { background: var(--vc); color: #fff; box-shadow: 0 10px 24px rgba(31, 35, 40, .16); transform: translateY(-6px); }
+.voice .bubble.hi b { color: #fff; }
+.voice .bubble.hi .tail path { fill: var(--vc); }
+.voice:nth-child(3) .bubble.hi { color: var(--text); } .voice:nth-child(3) .bubble.hi b { color: var(--text); }
+.voice.lit .bubble { border-width: 2.5px; }
+/* the four "how the toolkit helps" drawings (Board 4, 4.2), after the four points of view */
+.helps { position: absolute; inset: 34px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6vw; align-items: start; align-content: center; }
+.helps .plate img { max-height: var(--mh, 50vh); width: 100%; object-fit: contain; }
+.helps figcaption { justify-self: stretch; }
+.helps figcaption b { color: var(--vc-dark); }
+.helps .plate:nth-child(1) { --vc-dark: #077E9B; } .helps .plate:nth-child(2) { --vc-dark: #B84F38; } .helps .plate:nth-child(3) { --vc-dark: #A67C10; } .helps .plate:nth-child(4) { --vc-dark: #5A36B5; }
+/* the question page is covered by a sheet of paper standing full of towers, torn in two by two hands (figures.js, FIGS.tear) */
+.tear { position: absolute; inset: 0; z-index: 20; pointer-events: none; overflow: hidden; }
+.tear.wait { display: none; }
+.tear .half { position: absolute; inset: 0; will-change: transform; }
+.tear .half.l { clip-path: polygon(0 0, 51% 0, 49% 8%, 52% 16%, 48% 25%, 51% 34%, 49% 43%, 52% 52%, 48% 61%, 51% 70%, 49% 79%, 52% 88%, 50% 100%, 0 100%); }
+.tear .half.r { clip-path: polygon(51% 0, 100% 0, 100% 100%, 50% 100%, 52% 88%, 49% 79%, 51% 70%, 48% 61%, 52% 52%, 49% 43%, 51% 34%, 48% 25%, 52% 16%, 49% 8%); }
+.tear .sheet { position: absolute; inset: 0; background: var(--bg) url(../images/p-skyline.png) center top / 100% auto no-repeat; }
+.tear .sheet::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(246, 245, 242, .55) 0, rgba(246, 245, 242, .85) 45%, var(--bg) 70%); }
+.tear .towers { position: absolute; left: 4vw; right: 4vw; bottom: 12vh; display: flex; align-items: flex-end; justify-content: space-between; }
+.tear .towers img { display: block; width: auto; max-width: none; }
+.tear .sheet::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12vh; background: var(--bg); }
+/* the burst (js/board.js, burst()) */
+.burst { position: absolute; z-index: 25; width: 0; height: 0; pointer-events: none; }
+.burst b { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border: 3px solid var(--band); border-radius: 50%; translate: -50% -50%; box-sizing: border-box; }
+.burst i { position: absolute; left: -5px; top: -7px; width: 10px; height: 14px; border-radius: 2px; }
+/* the closing page: the street photograph blends into the page ("blend the two images better") */
+.photo.back.half { opacity: .45 !important; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 55%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 55%), linear-gradient(to bottom, transparent 0, #000 22%, #000 78%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* the three towers page: the "Nodes used" row of each design under its tower */
+.plate img.nodes { max-height: 9vh; width: 100%; object-fit: contain; object-position: left; mix-blend-mode: multiply; }
+.plate .nodes-cap { font-size: var(--small); color: var(--muted); justify-self: start; letter-spacing: .04em; text-transform: uppercase; }
+/* demo pages: the recording plays in the frame, the old screenshot as its poster */
+.screen video { display: block; width: 100%; height: 100%; object-fit: cover; outline: 1px solid var(--text); background: #fff; }
+/* the title: no replay button */
+.replay { display: none; }
+
+/* ---------- third review, 4 Dec 2026 ---------- */
+/* "decrease all lineweight for all slides like this" (the roles diagram): every diagram line thinner, the halves of the old weights */
+.dwg .ln { stroke-width: 1px; }
+.dwg .thick { stroke-width: 1.6px; }
+.dwg .card { stroke-width: 1px; }
+.dwg .card.on, .dwg .card.off, .dwg .card.stage, .dwg .card.you { stroke-width: 1.1px; }
+.dwg [data-focus].hit .card, .dwg [data-focus].lit .card.tile, .dwg [data-focus].hit .card.tile { stroke-width: 1.5px; }
+.tb.b1 .v2-main { stroke-width: 2.6; }
+.tb.b1 .v2-ground { stroke-width: 1.2; }
+.tb.b1 .v2-ring { stroke-width: 1.6; }
+.tb.b1 .v2-laneline { stroke-width: 1; }
+.tb.b1 svg.v2-focus .v2-lane.on .v2-laneline { stroke-width: 2; }
+.tb.b1 .v2-node, .tb.b1 .v2-stop-part { stroke-width: 1.1; }
+.tb.b1 .v2-track { stroke-width: 2.6; }
+.tb.b1 .v2-end { stroke-width: 2; }
+.tb.b1 .v2-dedge, .tb.b1 .tdt-link { stroke-width: 1.3; }
+.tb.b1 svg.v2-focus .v2-dedge-g.on .v2-dedge { stroke-width: 2.2; }
+.tb.b1 .tdt-spoke { stroke-width: 1.2; }
+.tb.b1 .tdt-wire { stroke-width: 1.2; }
+.tb.b1 .tdt-path-a, .tb.b1 .tdt-path-b { stroke-width: 2.2; }
+.tb.b1 .v2-loop { stroke-width: 1.2; }
+.tb.b1 svg.v2-focus .v2-dedge-g.on .v2-loop { stroke-width: 1.8; }
+.tb.b1 .tdt-entry path, .tb.b1 path.tdt-entry, .tb.b1 .tdt-entry line { stroke-width: 1.2; }
+.tb.b1 .tdt-panel-bg, .tb.b1 .tdt-rowbox, .tb.b1 rect.tdt-card, .tb.b1 path.tdt-card, .tb.b1 .tdt-library, .tb.b1 .tdt-stage-card, .tb.b1 .tdt-pill, .tb.b1 .tdt-field, .tb.b1 .v2-fence { stroke-width: 1; }
+.tb.b1 .v2-gate rect { stroke-width: 1; }
+.b1-sil * { stroke-width: 1.1 !important; }
+/* four points of view: the bubbles are white until their turn */
+.voice .bubble { background: #fff; }
+.voice .bubble .tail path { fill: #fff; }
+/* the closing page: the skyline above, the street crossing along the bottom, the one fading into the other */
+#s30::before { background-image: url(../images/p-skyline.png); opacity: .38; }
+.photo.back.lower { left: 0; right: 0; bottom: 0; top: auto; width: 100vw; height: 62vh; object-fit: cover; object-position: center 30%; opacity: .5; -webkit-mask-image: linear-gradient(to top, #000 0, #000 45%, transparent 100%); mask-image: linear-gradient(to top, #000 0, #000 45%, transparent 100%); }
+/* the title's three words align with the lines under them */
+.slide.title h1[data-adj] { transform-origin: 0 0; }
+/* next steps: the cards stand on the paper with the dot shadow the screenshots have */
+.dwg .dotsh { fill: url(#nx-dots); }
+/* the help drawings are coloured cut-outs now (no sheet behind them) */
+.helps .plate img { mix-blend-mode: normal; }
+/* the tool library: the preset's wires and the pointer that builds it */
+.dwg .wire { fill: none; stroke: var(--sky); stroke-width: 1.6px; stroke-linecap: round; }
+.dwg .cursor path { fill: #fff; stroke: var(--text); stroke-width: 1.2px; stroke-linejoin: round; }
+.dwg .cursor { filter: drop-shadow(1px 2px 1px rgba(31, 35, 40, .25)); }
+.dwg .card.tile.sel { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.8px; }
+
+/* 4 Dec, fourth review: "decrease all lineweight for all slides like this" again (roles, why-one-platform, open-source,
+   next steps): every diagram line thinner once more, and a little lighter */
+.dwg .ln { stroke-width: .7px; }
+.dwg .thick { stroke-width: 1.1px; }
+.dwg .lo { stroke-width: .7px; }
+.dwg .card { stroke-width: .7px; }
+.dwg .card.on, .dwg .card.off, .dwg .card.stage, .dwg .card.you { stroke-width: .8px; }
+.dwg [data-focus].hit .card, .dwg [data-focus].lit .card.tile, .dwg [data-focus].hit .card.tile { stroke-width: 1.1px; }
+.dwg .card.tile.sel { stroke-width: 1.3px; }
+.dwg .wire { stroke-width: 1.2px; }
+.dwg .cursor path { stroke-width: 1px; }
+.dwg .phpanel { stroke-width: .8px; }
+.tb.b1 .v2-main { stroke-width: 1.8; }
+.tb.b1 .v2-ground { stroke-width: .8; }
+.tb.b1 .v2-ring { stroke-width: 1.1; }
+.tb.b1 .v2-laneline { stroke-width: .7; }
+.tb.b1 svg.v2-focus .v2-lane.on .v2-laneline { stroke-width: 1.4; }
+.tb.b1 .v2-node, .tb.b1 .v2-stop-part { stroke-width: .8; }
+.tb.b1 .v2-track { stroke-width: 1.8; }
+.tb.b1 .v2-end { stroke-width: 1.4; }
+.tb.b1 .v2-dedge, .tb.b1 .tdt-link { stroke-width: .9; }
+.tb.b1 svg.v2-focus .v2-dedge-g.on .v2-dedge { stroke-width: 1.5; }
+.tb.b1 .tdt-spoke { stroke-width: .8; }
+.tb.b1 .tdt-wire { stroke-width: .8; }
+.tb.b1 .tdt-web, .tb.b1 .tdt-analysis-spoke { stroke-width: .8; }
+.tb.b1 .tdt-path-a, .tb.b1 .tdt-path-b { stroke-width: 1.5; }
+.tb.b1 .v2-loop { stroke-width: .9; }
+.tb.b1 svg.v2-focus .v2-dedge-g.on .v2-loop { stroke-width: 1.3; }
+.tb.b1 .v2-bracket, .tb.b1 .v2-never, .tb.b1 .v2-nope { stroke-width: .8; }
+.tb.b1 .tdt-entry path, .tb.b1 path.tdt-entry, .tb.b1 .tdt-entry line { stroke-width: .9; }
+.tb.b1 .tdt-panel-bg, .tb.b1 .tdt-rowbox, .tb.b1 rect.tdt-card, .tb.b1 path.tdt-card, .tb.b1 .tdt-library, .tb.b1 .tdt-stage-card, .tb.b1 .tdt-pill, .tb.b1 .tdt-field, .tb.b1 .v2-fence { stroke-width: .7; }
+.tb.b1 .v2-gate rect { stroke-width: .7; }
+.b1-sil * { stroke-width: .8 !important; }
+.bubble .tail path { stroke-width: 1px; }
+.dwg .nx-t { font-size: 20.5px; }
+/* the eyebrow put in by board.js on pages without a headline line */
+.slide > p.eyebrow { margin: 0; }
+
+/* 4 Dec, fifth review: "for all the pages, can you make all the background lighter (70%)": every background picture
+   (the chapter skies, the street photographs) at 70 % of its strength. filter: opacity() multiplies with each one's own
+   opacity, so one number lightens them all; change --bgk to tune. */
+:root { --bgk: .7; }
+.slide::before, .photo.back { filter: opacity(var(--bgk)); }
+
+/* s19, "remove these people and even out the other drawings": three towers, one height, sitting on one line */
+.lay.even3 { align-items: end; }
+.lay.even3 .plate > img:not(.nodes) { height: 48vh; max-height: 48vh; width: 100%; object-fit: contain; object-position: center bottom; }
+
+/* s11, "this diagram should fill up the space, more to the right to maximize the size": the loop takes the page
+   right of the headline, top to bottom (its viewBox is cropped to the drawing in toolbench.js) */
+#s11 .art { position: absolute; top: 3vh; bottom: 6vh; left: 41vw; right: 1vw; }
+#s11 .art > svg { width: 100%; height: 100%; }
+
+/* s23, the three workflows of the previous page drawn through the library, one colour per design */
+.dwg .flow { fill: none; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.dwg .flow.a { stroke: #A67C10; } .dwg .flow.b { stroke: #B84F38; } .dwg .flow.c { stroke: #077E9B; }
+.dwg .flow-dot.a { fill: #A67C10; } .dwg .flow-dot.b { fill: #B84F38; } .dwg .flow-dot.c { fill: #077E9B; }
+.dwg .card.tile.on-a { stroke: #A67C10; stroke-width: 1.6px; } .dwg .card.tile.on-b { stroke: #B84F38; stroke-width: 1.6px; } .dwg .card.tile.on-c { stroke: #077E9B; stroke-width: 1.6px; }
+.dwg .chip.sel-a .card { stroke: #A67C10; fill: #fbf3df; } .dwg .chip.sel-b .card { stroke: #B84F38; fill: #fbe9e4; } .dwg .chip.sel-c .card { stroke: #077E9B; fill: #e2f2f6; }
+.dwg .chip .t-k.t-sky { fill: var(--chip-col, var(--sky)); }
+
+/* s30, "add a flash to show a picture taken" (hands.js scan) */
+.flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #fff; opacity: 0; }

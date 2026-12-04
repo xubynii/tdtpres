@@ -1,0 +1,81 @@
+/* Board adjustments: the editing layer over the presentation board.
+   VOICE  a quiet drafting tool laid over the board, never louder than the board itself
+   IDEA   tracing paper and red pencil over a printed proof
+   PICTURE the board is the picture; marks are red pencil, notes are sticky flags
+   COLOUR board paper and ink, harbour for the active tool, red pencil #c8321e for marks
+   TYPE   the board's Inter, 13 to 15 px in the panel */
+
+:root { --adj-red: #c8321e; --adj-harbour: #1f5f8b; --adj-ink: #1f2328; --adj-paper: #fbfaf7; --adj-line: #dedbd4; --adj-soft: #f8ecd4; }
+
+/* while editing, every piece of a page can be picked, the stop-motion hand steps aside */
+body.adj-on section.slide * { pointer-events: auto !important; }
+body.adj-on section.slide .adj-ink:not(.live) { pointer-events: none !important; }
+body.adj-on section.slide .adj-ink:not(.live) * { pointer-events: none !important; }
+body.adj-on section.slide .adj-pins { pointer-events: none !important; }
+body.adj-on #hand { display: none !important; }
+body.adj-on section.slide { cursor: default; user-select: none; }
+body.adj-mode-note section.slide { cursor: copy; }
+body.adj-mode-draw section.slide { cursor: crosshair; }
+body.adj-mode-erase section.slide { cursor: cell; }
+
+/* selection and hover outlines */
+.adj-box, .adj-hover { position: fixed; z-index: 60; pointer-events: none; display: none; }
+.adj-hover { outline: 1px dashed var(--adj-harbour); outline-offset: 2px; }
+.adj-box { outline: 2px solid var(--adj-harbour); outline-offset: 2px; }
+.adj-box span { position: absolute; left: -2px; top: -26px; background: var(--adj-harbour); color: #fff; font: 600 11px/1 Inter, system-ui, sans-serif; padding: 5px 7px; border-radius: 4px 4px 4px 0; white-space: nowrap; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; }
+
+/* ink and notes live inside each page */
+.adj-ink { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 40; overflow: visible; pointer-events: none; }
+.adj-ink.live { pointer-events: auto; }
+.adj-ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.adj-ink.erasing path { pointer-events: stroke; cursor: pointer; }
+.adj-ink.erasing path:hover { stroke-opacity: .35; }
+.adj-pins { position: absolute; inset: 0; z-index: 41; pointer-events: none; }
+.adj-pin { position: absolute; display: flex; align-items: flex-start; gap: 6px; pointer-events: auto; translate: -14px -14px; }
+.adj-pin b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--adj-red); color: #fff; font: 700 13px/28px Inter, system-ui, sans-serif; text-align: center; cursor: grab; box-shadow: 0 2px 0 rgba(31, 35, 40, .18); }
+.adj-pin .card { min-width: 120px; max-width: 260px; background: var(--adj-soft); color: var(--adj-ink); border: 1px solid #e3c995; border-radius: 6px; padding: 6px 9px; font: 400 14px/1.4 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; box-shadow: 2px 3px 0 rgba(31, 35, 40, .08); user-select: text; cursor: text; }
+.adj-pin .card:empty::before { content: 'Type a note'; color: #9a8f7a; }
+.adj-pin .card:focus { border-color: var(--adj-red); }
+.adj-pin.sel b { outline: 3px solid rgba(200, 50, 30, .3); }
+body.adj-hide-marks .adj-ink, body.adj-hide-marks .adj-pins { display: none; }
+
+/* the panel */
+.adj-ui { position: fixed; right: 12px; top: 60px; z-index: 70; width: 300px; max-height: calc(100vh - 72px); overflow: auto; background: var(--adj-paper); color: var(--adj-ink); border: 1px solid var(--adj-line); border-radius: 12px; box-shadow: 0 10px 30px rgba(31, 35, 40, .14); font: 400 13px/1.45 Inter, system-ui, sans-serif; }
+.adj-ui * { box-sizing: border-box; }
+.adj-ui header { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px 14px; cursor: move; border-bottom: 1px solid var(--adj-line); position: sticky; top: 0; background: var(--adj-paper); z-index: 1; }
+.adj-ui header h2 { margin: 0; font: 700 14px/1.2 Inter, system-ui, sans-serif; flex: 1; }
+.adj-ui header .st { font-size: 12px; color: #6b6f76; }
+.adj-ui header .st.warn { color: var(--adj-red); }
+.adj-ui section { padding: 10px 14px; border-bottom: 1px solid var(--adj-line); }
+.adj-ui section:last-child { border-bottom: 0; }
+.adj-ui h3 { margin: 0 0 6px; font: 600 12px/1.3 Inter, system-ui, sans-serif; color: #6b6f76; }
+.adj-ui button { font: 500 13px/1 Inter, system-ui, sans-serif; color: var(--adj-ink); background: #fff; border: 1px solid var(--adj-line); border-radius: 7px; min-height: 32px; padding: 0 10px; cursor: pointer; }
+.adj-ui button:hover { border-color: #b9b5ab; }
+.adj-ui button:focus-visible, .adj-ui input:focus-visible { outline: 2px solid var(--adj-harbour); outline-offset: 1px; }
+.adj-ui button[aria-pressed="true"] { background: var(--adj-harbour); border-color: var(--adj-harbour); color: #fff; }
+.adj-ui button:disabled { opacity: .4; cursor: default; }
+.adj-ui .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.adj-ui .modes button { padding: 0 2px; font-size: 12px; min-height: 36px; }
+.adj-ui .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.adj-ui .row + .row { margin-top: 6px; }
+.adj-ui .row label { width: 38px; color: #6b6f76; }
+.adj-ui .row output { min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+.adj-ui input[type=number] { width: 70px; font: 14px Inter, system-ui, sans-serif; padding: 5px 6px; border: 1px solid var(--adj-line); border-radius: 6px; text-align: right; }
+.adj-ui .unit { color: #6b6f76; font-size: 12px; margin-right: 6px; }
+.adj-ui .what { font-weight: 600; margin-bottom: 6px; overflow-wrap: anywhere; }
+.adj-ui .muted { color: #6b6f76; }
+.adj-ui .page { font-weight: 600; }
+.adj-ui .notes { list-style: none; margin: 0; padding: 0; }
+.adj-ui .notes li { display: flex; gap: 6px; align-items: baseline; padding: 4px 0; cursor: pointer; }
+.adj-ui .notes li b { color: var(--adj-red); width: 18px; flex: none; }
+.adj-ui .notes li span { flex: 1; overflow-wrap: anywhere; }
+.adj-ui .notes li button { min-height: 24px; padding: 0 7px; }
+.adj-ui .swatch { width: 26px; min-height: 26px; height: 26px; border-radius: 50%; padding: 0; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--adj-line); }
+.adj-ui .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--adj-ink); }
+.adj-ui .keys { color: #6b6f76; font-size: 12px; line-height: 1.6; }
+.adj-ui kbd { font: 600 11px Inter, system-ui, sans-serif; border: 1px solid var(--adj-line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #fff; }
+.adj-ui textarea { width: 100%; height: 140px; font: 12px/1.4 ui-monospace, Consolas, monospace; border: 1px solid var(--adj-line); border-radius: 6px; padding: 6px; }
+.adj-ui.min section { display: none; }
+.adj-ui .hide { display: none !important; }
+@media (prefers-reduced-motion: no-preference) { .adj-ui button { transition: background .15s, border-color .15s; } }
+.adj-ui .keys summary { cursor: pointer; font-weight: 600; color: var(--adj-ink); margin-bottom: 4px; }

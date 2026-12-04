@@ -1,0 +1,11 @@
+{
+ "buildings": 2917,
+ "width_m": 2638,
+ "roof_max_m_asl": 180.6,
+ "tallest_above_ground_m": [
+  148.0,
+  145.7,
+  145.3
+ ],
+ "px_per_m": 0.9
+}

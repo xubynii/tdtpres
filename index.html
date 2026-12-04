@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tower Design Toolkit: presentation board</title>
+<meta name="description" content="Ruijie Liu and Sinnie Choi, ARCH 540, UBC SALA, fall 2026: a toolkit that links the tools for designing a high-rise in Downtown Vancouver.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231f5f8b'/%3E%3Crect x='27' y='72' width='46' height='10' fill='%23c9d8e4'/%3E%3Crect x='40' y='14' width='20' height='58' fill='%23f6f5f2'/%3E%3Crect x='40' y='41' width='20' height='4' fill='%23eda100'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/board.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- the glow: each mark blooms in its own colour -->
+    <filter id="bloom" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b1"/>
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b2"/>
+      <feColorMatrix in="b2" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.55 0" result="b2a"/>
+      <feColorMatrix in="b1" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.6 0" result="b1a"/>
+      <feMerge><feMergeNode in="b2a"/><feMergeNode in="b1a"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<!--
+  Each page: one message. data-chapter places it on the chapter bar, data-time is
+  its seconds in the talk, data-who its speaker. The script is in <aside class="notes">:
+  one <p> per step. Each press of the arrow key moves to the next <p>; anything with
+  data-focus="n" (in the page or inside a drawing) lights up on step n.
+  The drawings are built by js/figures.js into the boxes marked data-fig.
+-->
+
+<!-- ===================== pages, in the order of Sinnie's revised outline (4 Dec 2026) ===================== -->
+<section class="slide title" id="s01" data-gesture="plan" data-time="15" data-who="Sinnie" data-title="Tower Design Toolkit" data-chapter="The question">
+  <div class="art" data-fig="hero" role="img" aria-label="Fifty massing iterations stand evenly on a grid of city blocks, every other block low and mid-rise housing, seen from above." data-adj="" style="--ax: -1.67vw; --ay: 1.01vh"></div>
+  <div class="lead">
+    <h1 data-adj="" style="--ax: 0vw; --ay: 0vh; --fs: calc(clamp(2rem, 3.9vw, 4.4rem) * 0.75)"><span>Tower</span><span>Design</span><span>Toolkit</span></h1>
+    <p class="sub" data-adj="" style="--ax: 0vw; --ay: 0vh">Linking the tools for a high-rise in Downtown Vancouver</p>
+    <p class="who" data-adj="" style="--ax: 0vw; --ay: 0vh">Ruijie Liu and Sinnie Choi, ARCH 540, UBC SALA, fall 2026</p>
+  </div>
+  <img class="photo back" src="images/p-clouds.png" alt="" aria-hidden="true" style="--w: 70vw; right: -12vw; top: -16vh; opacity: .6">
+  <img class="cut" src="images/c2-mina-back-up.png" alt="A resident stands with her back to us, hands in her pockets, looking up at the skyline." data-stay="" data-adj="" style="--h: min(46vh, 26vw); left: 35vw; bottom: -5vh; --ax: -23.54vw; --ay: -2.18vh">
+  <div class="foot"><span></span><p class="src">The 50 selected massing iterations of our Vancouver Tall study, drawn from their Rhino model; their order in the field is the model's. The figure is a machine-generated image. The city round the towers is drawn to show the layout, after Le Corbusier’s Plan Voisin and Ville Contemporaine; it is not a survey of any real place.</p></div>
+  <aside class="notes">
+    <p class="stage">[Title. Introduce yourselves while the skyline grows.]</p>
+  </aside>
+</section>
+
+<section class="slide quote rossi collage" id="s01b" data-gesture="write" data-time="45" data-who="Sinnie" data-title="Aldo Rossi" data-chapter="The question">
+  <img class="cut" src="images/c2-mina-reading.png" alt="A resident sits cross-legged on the floor, reading a thick book." data-focus="1" style="--h: min(50vh, 34vw); right: 3vw; bottom: -2vh">
+  <figure class="plate bare float skyline" data-enter="2" data-focus="2 3" data-hand="2:no;3:50 30" data-carry="palm" data-tone=""><img src="images/svg/skyline-elev.svg" alt="An elevation of the Downtown Vancouver skyline seen from the south: some 2,900 buildings drawn as outlines from the ground to their roofs."></figure>
+  <blockquote class="aside"><p>“By architecture of the city we mean two different things: first, the city seen as a gigantic man-made object, a work of engineering and architecture that is large and complex and growing over time; second, certain more limited but still crucial aspects of the city, namely urban artifacts, which like the city itself are characterized by their own history and thus by their own form.”</p><footer>Aldo Rossi, <cite>The Architecture of the City</cite> (1966; MIT Press, 1982), p. 29</footer></blockquote>
+  <div class="foot"><span></span><p class="src">Rossi, A. (1982). <cite>The Architecture of the City</cite> (D. Ghirardo and J. Ockman, trans.). MIT Press. First published 1966. p. 29. The skyline is an elevation of Downtown Vancouver seen from the south, drawn from the City of Vancouver’s 2009 building footprints (roof and base elevations; buildings 6 m and taller; no vertical exaggeration), so towers built since 2009 are missing. The figure is a machine-generated image.</p></div>
+  <aside class="notes">
+    <p>“By architecture of the city we mean two different things: first, the city seen as a gigantic man-made object, a work of engineering and architecture that is large and complex and growing over time; second, certain more limited but still crucial aspects of the city, namely urban artifacts, which like the city itself are characterized by their own history and thus by their own form.”</p>
+    <p>Rossi asks us to consider the city as a whole and the individual buildings and places that give it form.</p>
+    <p>From Queen Elizabeth Park, that relationship is visible in the skyline.</p>
+    <p>A decision about the height or position of one tower downtown can change what someone sees from a public space several kilometres away.</p>
+  </aside>
+</section>
+
+<section class="slide quote collage" id="s02" data-time="30" data-who="Sinnie" data-title="How can we design a tower with the whole city in mind?" data-chapter="The question">
+  <div class="tear" data-fig="tear" aria-hidden="true"></div>
+  <blockquote class="bubble" data-focus="1" style="--bw: 47vw; --ty: 58%"><p>How can we design a tower with <em>the whole city in mind</em>?</p><svg class="tail" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L58 38 L0 22"/></svg></blockquote>
+  <div class="cutset" style="height: min(61vh, 34vw); aspect-ratio: 1.2; right: 2vw; bottom: -5vh">
+    <img class="cut flip" src="images/c2-mina-asks.png" alt="A resident raises a finger to ask a question." data-focus="1" style="--h: 100%; left: 0; bottom: 0">
+    <img class="piece" src="images/svg/b2-a-tower.svg" alt="Vancouver Commons, our competition tower: a twisting tower with two gold belts and a green ribbon." data-enter="2" data-focus="2" data-carry="pinch" data-tone="blue" style="height: 96%">
+    <img class="cut" src="images/c2-designer-thinks.png" alt="A designer stands beside her, thinking, a tablet in one hand." data-enter="2" data-focus="2" data-carry="pinch" data-tone="designer" style="--h: 100%; right: 0; bottom: 0">
+  </div>
+  <div class="pictos" data-enter="3" data-focus="3" data-hand="3:97 30" data-carry="palm" data-tone="" style="bottom: 18vh">
+    <figure><img src="images/picto/step-brief.png" alt=""><b>1</b><span>Brief</span></figure>
+    <figure><img src="images/picto/step-site.png" alt=""><b>2</b><span>Site truth</span></figure>
+    <figure><img src="images/picto/step-views.png" alt=""><b>3a</b><span>Views</span></figure>
+    <figure><img src="images/picto/step-solar.png" alt=""><b>3b</b><span>Solar</span></figure>
+    <figure><img src="images/picto/step-floorplate.png" alt=""><b>3c</b><span>Floor plate</span></figure>
+    <figure><img src="images/picto/step-separation.png" alt=""><b>3d</b><span>Separation</span></figure>
+    <figure><img src="images/picto/step-fsr.png" alt=""><b>3e</b><span>FSR</span></figure>
+    <figure><img src="images/picto/step-options.png" alt=""><b>4</b><span>Options</span></figure>
+    <figure><img src="images/picto/step-studies.png" alt=""><b>5</b><span>Studies</span></figure>
+    <figure><img src="images/picto/step-compare.png" alt=""><b>6</b><span>Compare</span></figure>
+    <figure><img src="images/picto/step-cityhall.png" alt=""><b>7</b><span>City enquiry</span></figure>
+    <figure><img src="images/picto/step-freeze.png" alt=""><b>8</b><span>Freeze</span></figure>
+    <figure><img src="images/picto/step-submit.png" alt=""><b>9</b><span>Submit</span></figure>
+    <figure><img src="images/picto/step-decision.png" alt=""><b>10</b><span>City decides</span></figure>
+  </div>
+  <div class="foot"><span></span><p class="src">Our research question. The tower is Design A from Board 2; the fourteen steps are the pictograms from our toolbench site. The two figures are machine-generated images.</p></div>
+  <aside class="notes">
+    <p>How can we design a tower with the whole city in mind?</p>
+    <p>From Queen Elizabeth Park, a decision about the height or position of one tower downtown can change a view shared across Vancouver.</p>
+    <p>That larger question connects to the one that came out of our first assignment this term: what would actually help someone design a tower in Downtown Vancouver?</p>
+    <p>We explored both by developing the Tower Design Toolkit alongside a proposal called Vancouver Commons, our entry to the Vancouver Tall Challenge, a competition for a high-rise on a block in Downtown Vancouver.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s03" data-gesture="visit:1" data-time="30" data-who="Sinnie" data-title="Why is designing a tower so complex?" data-chapter="Pain points and background research">
+  <div class="art" data-fig="rules" role="img" aria-label="One tower in the middle, tied by dashed lines to six separate rule documents."></div>
+  <img class="cut" src="images/c2-binders.png" alt="A man strains to carry a stack of binders piled to his chin." data-focus="3" style="--h: min(58vh, 28vw); right: 0; bottom: 17vh">
+  <div class="nums survey" data-enter="3" data-focus="3" data-hand="35 100" data-carry="palm" data-tone="green"><i>Our workflow survey, 7 designers</i><div><b>7 of 7</b><span>check height, setbacks and views at the start</span></div><div><b>4 of 7</b><span>find zoning and rules a friction or painful</span></div></div>
+  <div class="foot"><p class="msg">Why is designing a tower <em>so complex</em>?</p><p class="src" style="margin-right: 12vw">The documents a Downtown Vancouver tower is checked against, as we met them in Assignment 1: Zoning and Development By-law and Downtown Official Development Plan; Public Views Guidelines; the City's floor plate bulletin and shadow-study rules; Vancouver Building By-law; cost guides and City charges. The figure is a machine-generated image. Survey figures: our Design Workflow Survey (Google Form), 7 responses, 18 to 19 November 2026, six architects and one urban designer; “When does each check happen?” (height and setbacks, views, sun and shadow: Early, 7 of 7) and “How would you describe your user experience with each step?” (zoning and rules: Painful 2, Some friction 2).</p></div>
+  <aside class="notes">
+    <p>Density, height limits, protected views, shadows, the building code and financial feasibility can all shape an early design decision.</p>
+    <p>Each comes with its own document, and their requirements meet in the same design.</p>
+    <p>Because that information is spread across documents and software, gathering it can take longer than making the design change itself.</p>
+    <p>In our survey of seven designers, everyone checks height, setbacks and views at the start, and four of the seven call finding the zoning rules a friction or painful.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s04" data-gesture="visit:2,3,4" data-time="25" data-who="Sinnie" data-title="Why does one design need several tools?" data-chapter="Pain points and background research">
+  <div class="art" data-fig="retype" role="img" aria-label="The same tower in four of our tools, the Downtown Massing Tool, Vista, the Program Value Visualizer and the Sun and Wind Studio, re-entered by hand between each."></div>
+  <img class="cut" src="images/c2-plans-laptop.png" alt="A woman balances rolled drawings under one arm and an open laptop on the other hand." data-enter="5" data-focus="5" data-hand="no" style="--h: min(40vh, 20vw); right: 1vw; bottom: 12vh">
+  <div class="nums survey" data-enter="6" data-focus="6" data-hand="35 100" data-tone="green"><i>Our workflow survey, 7 designers</i><div><b>9</b><span>tools per designer (median; 5 to 11)</span></div><div><b>7 of 7</b><span>use Revit, Adobe, hand sketches and AI tools</span></div><div><b>6 of 7</b><span>name re-modelling between tools among their three biggest time costs</span></div></div>
+  <div class="foot"><p class="msg">Why does one design need <em>several tools</em>?</p><p class="src" style="margin-right: 14vw">Our Assignment 1 prototypes (ARCH 540, fall 2026) and our own working process; the four windows are screenshots of our tools. Study tools for early design: they do not check compliance or prove feasibility. The figure is a machine-generated image. Survey figures: our Design Workflow Survey (Google Form), 7 responses, 18 to 19 November 2026; “Tools you've used on projects” (5, 8, 8, 9, 10, 11 and 11 tools ticked; Hand sketch, Revit, Adobe and AI tools by all seven) and “Pick up to three things that cost you the most time” (Re-modelling between tools, 6 of 7).</p></div>
+  <aside class="notes">
+    <p>Our prototypes from the first half of the term show why different questions call for different tools.</p>
+    <p>The Downtown Massing Tool explored building form, code and zoning.</p>
+    <p>Vista focused on protected views and urban context.</p>
+    <p>The Program Value Visualizer explored financial feasibility, and the Sun and Wind Studio the sun, shadow and wind a tower brings to the street.</p>
+    <p>The same tower had to be entered in each of them, and every revision carried across the copies before the results could be compared.</p>
+    <p>The designers we surveyed work the same way: nine tools each on average, and six of the seven put re-modelling between tools among their three biggest time costs.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s07" data-time="35" data-who="Ruijie" data-title="How one revision creates repeated work" data-chapter="Pain points and background research">
+  <div class="art" data-fig="tb_steps" role="img" aria-label="Fourteen steps from brief to City decision on one line, with seven pain-point lanes below showing which steps each one touches. Dashed arcs are rework loops."></div>
+  <img class="cut" src="images/c2-runner.png" alt="A woman runs with a folder of papers, sheets flying out behind her." data-enter="2" data-focus="2" data-hand="no" data-carry="pinch" data-tone="blue" style="--h: min(34vh, 18vw); right: 0; bottom: 14vh">
+  <div class="nums survey" data-enter="4" data-focus="4" data-hand="35 100" data-carry="palm" data-tone="green"><i>Our workflow survey, 7 designers</i><div><b>6 of 7</b><span>go back a step every week or every day</span></div><div><b>5 of 7</b><span>spend over 30% of a project on floor plans</span></div><div><b>3 of 7</b><span>are sent back by the client's comments</span></div></div>
+  <div class="foot"><p class="msg"><b class="eyebrow">Pain point</b><em>One revision</em>, ten steps, and <em>seven places</em> work repeats.</p><p class="src" style="margin-right: 14vw">“How a tower is designed today”, chapter 1 of our toolbench site; pictograms drawn with GPT image generation for the site. The figure is a machine-generated image. Our workflow research: 60 sources (City of Vancouver documents, 14 peer-reviewed papers, vendor documentation and our own files), drafted with a GPT model and peer-reviewed with Claude. Step 3 is five checks, 3a to 3e. “Who owns it?” is our inference, to test with users. Survey figures: our Design Workflow Survey (Google Form), 7 responses, 18 to 19 November 2026; “How often do you go back like that?” (Weekly 5, Daily 1, Rarely 1), “Share of the project time for each step” (floor plans: Over 30% for 5, 15 to 30% for 2) and “Which step most often sends you back?” (three answers name the client's comments or changed requirements; two name floor plans or program back to massing).</p></div>
+  <aside class="notes">
+    <p>This is the workflow as we found it, from the brief to the City’s decision.</p>
+    <p>It runs through ten steps, with seven places where work is repeated or information can lose its meaning.</p>
+    <p>Take a daylight study: the designer exports the tower for analysis, receives a result that calls for a change, revises the original model and prepares it for analysis again.</p>
+    <p>Each time the geometry passes between tools, the reason for the change has to travel with it, and that is where meaning gets lost.</p>
+    <p>Six of the seven designers we surveyed go back a step every week or every day, and five spend more than a third of a project on floor plans, the step those loops land on.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s08" data-time="25" data-who="Sinnie" data-title="Where existing tools help and where they stop" data-chapter="Pain points and background research">
+  <div class="art" data-fig="tb_tools" role="img" aria-label="Seven tools drawn as lines across the workflow steps they cover, each ending where it stops. No line reaches the City enquiry or the City decision."></div>
+  <img class="cut" src="images/c2-shrug.png" alt="An older man shrugs with empty hands." data-enter="2" data-focus="2 3" data-hand="no" data-carry="pinch" data-tone="mina" style="--h: min(40vh, 20vw); right: 0; bottom: 14vh">
+  <div class="nums survey" data-enter="4" data-focus="4" data-hand="35 100" data-carry="palm" data-tone="green"><i>Our workflow survey, 7 designers</i><div><b>6 of 7</b><span>wait hours for one analysis result; one waits days</span></div><div><b>7 of 7</b><span>say results change the design, often or sometimes</span></div><div><b>2 to 3</b><span>options compared at once, for 6 of 7</span></div></div>
+  <div class="foot"><p class="msg">Where existing tools <em>help</em>, and where they <em>stop</em>.</p><p class="src" style="margin-right: 12vw">“Where today's tools stop”, chapter 2 of our toolbench site. The figure is a machine-generated image. Solid dot: the tool covers the step. Hollow dot: partly, only if scripted, or planned. Vendor capabilities from their documentation; Vancouver coverage of Forma and TestFit not verified. Solar Shading Explorer is by our classmate Willem Girard. Survey figures: our Design Workflow Survey (Google Form), 7 responses, 18 to 19 November 2026; “A typical wait for one analysis result” (Hours 6, Days or more 1), “Do analysis results change the design?” (Often 4, Sometimes 3) and “How many design options do you compare at once?” (2 to 3 for 6, 7 or more for 1).</p></div>
+  <aside class="notes">
+    <p class="stage">[Point to the existing tools. Name each tool, what it helps the team do, and where its role ends.]</p>
+    <p>Forma, Grasshopper and TestFit each cover particular steps of that process.</p>
+    <p>What the team carries from one tool to the next is the model, its results and the reasons behind them, and at the City enquiry all of that still has to be assembled and explained by hand.</p>
+    <p>The City reviews that material and makes its decision.</p>
+    <p>The designers we surveyed wait hours for a single analysis result, every one of them says those results change the design, and most compare only two or three options at a time.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s09" data-time="30" data-who="Ruijie" data-title="What the toolkit checks and what people decide" data-chapter="Pain points and background research">
+  <div class="art" data-fig="tb_roles" role="img" aria-label="Who does what: people set the rules and decide, the AI turns words into requests and drafts, code checks every hand-off and runs the tools, and only checked, cited results come back. Seven decisions stay with people; six things the AI never does."></div>
+  <div class="foot"><p class="msg">The toolkit <em>checks</em>; people <em>decide</em>.</p><p class="src">“Who does what”, chapter 3 of our toolbench site. Proposed hand-offs, from our research report. A script, not the model, decides which tool runs next; a failed check goes back to the AI at most three times, then the run stops and says CANNOT DETERMINE.</p></div>
+  <aside class="notes">
+    <p>Who does what in the proposed workflow.</p>
+    <p>Two lessons from the prototypes shaped these roles: every number needs a reliable source, and every output needs verification, including when AI helped write the code, so in the proposed workflow code runs the calculations and checks.</p>
+    <p>AI helps interpret requests and explain results.</p>
+    <p>Designers decide how to respond, and every result shows the sources, assumptions and limitations behind it.</p>
+  </aside>
+</section>
+
+<section class="slide quote collage" id="s10" data-time="30" data-who="Sinnie" data-title="An open-source toolkit built around a shared model" data-chapter="The proposal">
+  <p class="eyebrow">Our proposal</p>
+  <blockquote class="bubble top" style="--bw: 52vw; --ty: 30%; margin-top: 3.2vh"><p>An open-source toolkit built around <em>one shared model</em>.</p><svg class="tail" viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 L58 38 L0 22"/></svg></blockquote>
+  <div class="blob amber dots" style="width: min(60vh, 34vw); height: min(60vh, 34vw); right: 4vw; bottom: 14vh"></div>
+  <img class="cut" src="images/c2-designer-model.png" alt="A designer holds a small white model of a tower in both hands." data-focus="2" style="--h: min(84vh, 50vw); right: 10vw; bottom: -9vh">
+  <figure class="plate float" data-enter="1" data-focus="1 2" data-burst="" data-carry="palm" data-tone="designer" style="left: 0; bottom: 15vh; width: 34vw"><img src="images/tb-interface.jpg" alt="The Tower Design Toolkit: a node graph on the left runs checks on the massing shown in the middle, with the results listed beside it."></figure>
+  <div class="foot"><span></span><p class="src">Our proposal. The screen is the toolkit's interface as shown on our toolbench site. The figure is a machine-generated image from our competition boards.</p></div>
+  <aside class="notes">
+    <p>Tools that operate independently leave the designer to carry results between them, so we proposed a shared tower model that connects the design functions and ties each result to the version it describes.</p>
+    <p>The team can return to that version and see which part of the design a result refers to.</p>
+    <p>Open source is central to the proposal: teams can adapt the tools to their own practice and share what they develop, and because the code of every check is open, a team can read how a result was computed before it trusts it, which is the verification the prototypes taught us to demand.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s11" data-time="25" data-who="Sinnie" data-title="A workflow designers can put together and revisit" data-chapter="The proposal">
+  <div class="art" data-fig="tb_loop" role="img" aria-label="Five design stages move both ways around one shared model, ten analysis nodes read that model, and a drawing set can be produced at any point."></div>
+  <div class="foot"><p class="msg">A workflow designers can <em>put together</em> and revisit.</p><p class="src">Fig 1, Design loop, from chapter 4 of our toolbench site. The analysis nodes orbit the model and are available to every stage; the tenth is yours to add.</p></div>
+  <aside class="notes">
+    <p>Around the shared model, designers choose the analyses that suit the project and the stage they are at.</p>
+    <p>One team might start with the tower’s form and add sunlight and view studies; another might begin with financial feasibility.</p>
+    <p>Both can return to an earlier decision as they learn more.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s12" data-time="15" data-who="Ruijie" data-title="Bringing analysis into early design" data-chapter="The proposal">
+  <div class="art" data-fig="tb_why" role="img" aria-label="Two ways of working. Today: research, model in CAD, export to analysis, wait for results, it does not work, start over. In the loop: mass, analyse, learn, then proceed knowing it works."></div>
+  <div class="foot"><p class="msg">An earlier result leaves time to <em>try another option</em>.</p><p class="src">Fig 2, Why one platform, from chapter 4 of our toolbench site. “Weeks” and “minutes” describe the two loops as we have worked them; they are not measurements.</p></div>
+  <aside class="notes">
+    <p>In the conventional workflow the analysis arrives after the model has been built, exported and sent away, when the form is already hard to change.</p>
+    <p>In the loop, the result reaches the designer while the form is still easy to change, which leaves time to try another option.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s13" data-time="30" data-gesture="contribute:3" data-who="Sinnie" data-title="How the open-source library grows" data-chapter="The proposal">
+  <div class="art" data-fig="tb_open" role="img" aria-label="A loop of four steps around a shared tool database: copy a node as a skill, run it on your own machine, teach your agent a new tool, contribute it back."></div>
+  <div class="foot"><p class="msg">How the <em>open-source library</em> grows.</p><p class="src">Fig 3, Open-source loop, from chapter 4 of our toolbench site. A proposal: the shared library is not open to outside contributions yet.</p></div>
+  <aside class="notes">
+    <p>The library grows as teams use it.</p>
+    <p>Each tool is a node with an input and an output: the skyline-view tool takes a tower model and a viewpoint and shows how the proposal appears from that location.</p>
+    <p>A team copies a tool and runs it on its own machine, with its own model.</p>
+    <p>A structural engineer, for example, could adapt an existing check to their own practice, or contribute a new analysis tool that other teams can use.</p>
+  </aside>
+</section>
+
+<section class="slide collage" id="s26" data-time="35" data-who="Ruijie" data-title="Whose knowledge can shape the toolkit?" data-chapter="The proposal">
+  <div class="art" data-fig="voices">
+    <div class="voices">
+      <figure class="voice" data-focus="1"><blockquote class="bubble"><b>A resident</b><p>I grew up in Vancouver. I know which streets flood and where people stop to talk. How can I bring that into the design?</p><svg class="tail" viewBox="0 0 40 30" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 L20 28 L30 0"/></svg></blockquote><img class="cut" src="images/c3-persona-1.png" alt="A resident under an umbrella, looking up."></figure>
+      <figure class="voice" data-focus="2"><blockquote class="bubble"><b>A designer</b><p>I can see what changed between two versions. It’s harder to remember why we made the change and what else it affected.</p><svg class="tail" viewBox="0 0 40 30" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 L20 28 L30 0"/></svg></blockquote><img class="cut" src="images/c3-persona-2.png" alt="A designer writing on a tablet."></figure>
+      <figure class="voice" data-focus="3"><blockquote class="bubble"><b>A specialist</b><p>I know what to look for on site. I’d like to turn that experience into a check the team can use while they’re still sketching.</p><svg class="tail" viewBox="0 0 40 30" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 L20 28 L30 0"/></svg></blockquote><img class="cut" src="images/c3-persona-3.png" alt="A specialist in a hard hat with a laptop."></figure>
+      <figure class="voice" data-focus="4"><blockquote class="bubble"><b>Everyone</b><p>We’re looking at the same tower, but we each notice something different. Can we try our ideas on one model and see what changes?</p><svg class="tail" viewBox="0 0 40 30" preserveAspectRatio="none" aria-hidden="true"><path d="M2 0 L20 28 L30 0"/></svg></blockquote><img class="cut" src="images/c3-persona-4.png" alt="The four of them together."></figure>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">Whose knowledge can <em>shape the toolkit</em>?</p><p class="src">Board 4: the four points of view, in the words on the board. The four figures are machine-generated images, not photographs of real people.</p></div>
+  <aside class="notes">
+    <p>Whose knowledge can shape the toolkit?</p>
+    <p>A resident brings knowledge of how a place is used.</p>
+    <p>A designer can document what changed and why.</p>
+    <p>A specialist can help translate an observation into a check.</p>
+    <p>The fourth perspective asks what all of them could learn by testing their ideas on the same model.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s27" data-time="20" data-who="Ruijie" data-title="How the toolkit helps this situation" data-chapter="The proposal">
+  <div class="art">
+    <div class="helps">
+      <figure class="plate" data-focus="1" style="--mh: 48vh"><img src="images/svg/b4-help-1-line.svg" alt="A resident at a table with the designers, the tower model between them, the view from their street on the screen."><figcaption><b>Local voices heard</b>A resident's knowledge of a place enters the design as a viewpoint the team can return to.</figcaption></figure>
+      <figure class="plate" data-focus="2" style="--mh: 48vh"><img src="images/svg/b4-help-2-line.svg" alt="Two design versions side by side, with the note that explains the change between them."><figcaption><b>Design process documented</b>Each result is saved against the version it describes, with the reason for the change.</figcaption></figure>
+      <figure class="plate" data-focus="3" style="--mh: 48vh"><img src="images/svg/b4-help-3-line.svg" alt="A specialist's observation on site becoming a check that runs in the toolkit."><figcaption><b>Specialized knowledge considered</b>What a specialist looks for on site becomes a check the team can run while sketching.</figcaption></figure>
+      <figure class="plate" data-focus="4" style="--mh: 48vh"><img src="images/svg/b4-help-4-line.svg" alt="The four of them round one model, each trying a change and comparing the result."><figcaption><b>Collaboration improved</b>Everyone works from one design version and compares the same two options.</figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">The toolkit gives that discussion <em>one design version</em> to work from.</p><p class="src">“How does the toolkit help this situation?”, Board 4: the four drawings under the four points of view, traced from the board's Illustrator file into vector linework. The figures are machine-generated images.</p></div>
+  <aside class="notes">
+    <p>The toolkit gives that discussion a specific design version to work from.</p>
+    <p>If a resident asks how the tower would change a view they know, the team can show the proposal from that location.</p>
+    <p>If the designer then tries moving the tower, everyone can return to that same viewpoint and compare the two versions.</p>
+    <p>A specialist's observation becomes a check; the whole group compares the same two versions.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s18" data-time="15" data-who="Sinnie" data-title="How the design options developed" data-chapter="Three tower designs">
+  <div class="art">
+    <div class="lay" style="--cols: repeat(6, minmax(0, 1fr)); gap: 16px; align-items: end">
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-1.png" alt="Stack and set back: a grid of towers, two variables crossed in equal steps."><figcaption><b>Stack and set back</b></figcaption></figure>
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-2.png" alt="Taper and sculpt: a grid of towers, two variables crossed in equal steps."><figcaption><b>Taper and sculpt</b></figcaption></figure>
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-3.png" alt="Twist and rotate: a grid of towers, two variables crossed in equal steps."><figcaption><b>Twist and rotate</b></figcaption></figure>
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-4.png" alt="Shift and cantilever: a grid of towers, two variables crossed in equal steps."><figcaption><b>Shift and cantilever</b></figcaption></figure>
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-5.png" alt="Open and void: a grid of towers, two variables crossed in equal steps."><figcaption><b>Open and void</b></figcaption></figure>
+      <figure class="plate bare flat" style="--mh: 60vh"><img src="images/m-lang-6.png" alt="Split and join: a grid of towers, two variables crossed in equal steps."><figcaption><b>Split and join</b></figcaption></figure>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">How the design options developed: <em>140 towers</em> from one block.</p><p class="src" style="margin-right: 12vw">Tower massing languages, 140 controlled iterations: six languages learned from built towers, each crossing two variables in equal steps from the same 44 × 44 m, 280 m block.</p></div>
+  <aside class="notes">
+    <p>The iteration matrix, a Rhino study we ran alongside the toolkit, traces how different starting questions led to three proposals for the same site.</p>
+    <p>Six massing languages, stack and set back, taper and sculpt, twist and rotate, shift and cantilever, open and void, and split and join, each crossing two variables from the same block, gave us 140 towers to choose from.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s19" data-time="35" data-who="Ruijie" data-title="Three towers, three design priorities" data-chapter="Three tower designs">
+  <div class="art">
+    <div class="lay even3" style="--cols: repeat(3, minmax(0, 1fr))">
+      <figure class="plate" data-focus="1" style="--mh: 46vh"><img src="images/svg/b2-a-tower.svg" alt="Design A: a twisting tower with two gold belts and a green ribbon, beside a timber galleria."><figcaption><b>A · Vancouver Commons</b>framing the city’s view</figcaption><span class="nodes-cap">Nodes used</span><img class="nodes" src="images/svg/b2-a-nodes.svg" alt="The nodes Design A used, as listed on Board 2."></figure>
+      <figure class="plate" data-focus="2" style="--mh: 46vh"><img src="images/svg/b2-b-tower.svg" alt="Design B: a stacked, shifting tower in coral bands on a stepped podium."><figcaption><b>B · The City’s Cairn</b>performance and natural environment</figcaption><span class="nodes-cap">Nodes used</span><img class="nodes" src="images/svg/b2-b-nodes.svg" alt="The nodes Design B used, as listed on Board 2."></figure>
+      <figure class="plate" data-focus="3" style="--mh: 46vh"><img src="images/svg/b2-c-tower.svg" alt="Design C: two shafts rising from a kept department store, with a blue second skin."><figcaption><b>C · Build From What Remains</b>adaptive reuse</figcaption><span class="nodes-cap">Nodes used</span><img class="nodes" src="images/svg/b2-c-nodes.svg" alt="The nodes Design C used, as listed on Board 2."></figure>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">Three towers, <em>three design priorities</em>.</p><p class="src">Board 2 of our entry to the Vancouver Tall Challenge (Buildner, 2026). Design A is the tower carried through Boards 1 and 3.</p></div>
+  <aside class="notes">
+    <p>Three towers for the same competition site came from the same library.</p>
+    <p>Views and green space shaped Vancouver Commons: its floors rotate as the tower rises to frame views across the city and harbour, and a planted ribbon climbs from the street to the roof garden.</p>
+    <p>Sunlight and wind informed The City’s Cairn: the form steps back and changes width at different heights, and the wind study compares conditions at the terraces.</p>
+    <p>Retaining The Bay as a public market hall guided Build From What Remains, with the main tower on the empty plot and its own core.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s23" data-time="25" data-who="Ruijie" data-title="Different design questions, different tools" data-chapter="Three tower designs">
+  <div class="art" data-fig="library" role="img" aria-label="The tool library in five phases: site, form, program, schematic, presentation. Each tool is marked with the designs that used it: A used 13, B used 12, C used 11; each design's tools are joined by one line in its colour."></div>
+  <div class="foot"><p class="msg">Different design questions, <em>different tools</em>.</p><p class="src">The tool library as drawn on Board 1, counted by phase; the tools each design used from its “Nodes used” row on Board 2. A, B, C beside a tool: the designs that used it.</p></div>
+  <aside class="notes">
+    <p>The same library served all three designs.</p>
+    <p>All three proposals drew on the same library of 41 tools, and each choice follows the information the designer needed at that point in the project.</p>
+    <p>Vancouver Commons used tools for the skyline and the public rooms within the tower.</p>
+    <p>The City’s Cairn used sun and wind studies to develop its form.</p>
+    <p>Build From What Remains used site and height studies alongside structural and material tools to work with what was already there.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s24" data-time="30" data-who="Ruijie" data-title="What the checks reveal at street level" data-chapter="Three tower designs">
+  <div class="art">
+    <div class="lay" style="--cols: minmax(0, .95fr) minmax(0, .56fr) minmax(0, 1fr)">
+      <figure class="plate" data-focus="2" data-hand="no" style="--mh: 50vh"><img src="images/svg/b4-sky.svg" alt="Four fisheye views of the sky from the street: North Street 74.1 % open sky, East Street 70.7 %, the arterial street 87.7 %, Granville Street 76.0 %."></figure>
+      <figure class="plate" data-focus="1 2 3" data-hand="1:80 12;2:62 52;3:76 95" style="--mh: 52vh"><img src="images/b4-street.jpg" alt="The tower seen from the sidewalk, with a result tag for each check."><img class="cut" src="images/c2-hardhat-up.png" alt="A site inspector in a hard hat stands at the foot of the tower with a clipboard and looks up." style="--h: 24vh; left: -7%; bottom: -5%"></figure>
+      <ul class="checks" data-gesture="tap">
+        <li class="pass" data-focus="1 2"><span class="v">Pass</span><div><b>Site constraints</b><small>height</small></div></li>
+        <li class="pass" data-focus="2"><span class="v">Pass</span><div><b>Views</b></div></li>
+        <li class="chk" data-focus="2"><span class="v">Check</span><div><b>Program and FSR</b></div></li>
+        <li class="chk" data-focus="2"><span class="v">Check</span><div><b>Pedestrian wind</b></div></li>
+        <li class="fail" data-focus="2"><span class="v">Fail</span><div><b>Structure</b><small>core alone 0.087 Hz</small></div></li>
+        <li class="fail" data-focus="2"><span class="v">Fail</span><div><b>Public realm</b></div></li>
+        <li class="fail" data-focus="1 2 3"><span class="v">Fail</span><div><b>Sun and shadow</b><small>43 % covered in shadow</small></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">What the checks reveal <em>at street level</em>.</p><p class="src">“Urban experiences from the street”, Board 4, for Vancouver Commons. Open sky: the share of sky left visible from each street. Results as tagged on the board: early-design study values, not a compliance review.</p></div>
+  <aside class="notes">
+    <p>As we developed Vancouver Commons, the street-level view brought several results together.</p>
+    <p>The height check passed, while the sun-and-shadow check was flagged as a failure, with the board reporting 43 percent coverage in shadow.</p>
+    <p>Seeing those results on the same proposal helps the team identify what needs further study.</p>
+    <p>In this case, the shadow result gives us a reason to look more closely at which public spaces are shaded and when people would use them.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s16" data-time="25" data-who="Sinnie" data-title="Vancouver data already in the toolkit" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <div class="lay" style="--cols: repeat(3, minmax(0, 1fr)); align-items: start">
+      <figure class="plate" data-focus="1" data-hand="no" style="--mh: 62vh"><img src="images/svg/b4-layers-a.svg" alt="Layers 01 to 04: natural system, environment, sun and shadow, land use."></figure>
+      <figure class="plate" data-focus="1" data-hand="no" style="--mh: 62vh"><img src="images/svg/b4-layers-b.svg" alt="Layers 05 to 08: land value, traffic, transit, public realm."></figure>
+      <figure class="plate" data-focus="1" data-hand="1:72 92" style="--mh: 62vh"><img src="images/svg/b4-layers-c.svg" alt="Layers 09 to 11: protected view cones, building height, urban fabric."></figure>
+    </div>
+  </div>
+  <div class="foot"><p class="msg"><em>Eleven layers</em> of Vancouver data already sit under every site.</p><p class="src">“Available information layers”, Board 4: one stack of 11 layers, redrawn from the board's Illustrator file in three columns, 01 to 11, with data drawn from City of Vancouver documents and open datasets.</p></div>
+  <aside class="notes">
+    <p>Eleven layers of City of Vancouver data already sit under every site.</p>
+    <p>The toolkit holds them as available information layers, so protected views, surrounding building heights, public space, and sun and shadow can be studied alongside the tower without gathering them first.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s14" data-time="30" data-who="Ruijie" data-title="Recorded demo · Setting up the workflow" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li class="now"><b>1</b><span>Setting up the workflow</span></li><li><b>2</b><span>Choosing a starting model</span></li><li><b>3</b><span>Adding a tool for a specific question</span></li><li><b>4</b><span>Revising the tower in response to a result</span></li><li><b>5</b><span>Comparing and communicating the revision</span></li><li><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0">
+      <div class="frame" style="--ar: 16 / 9; --a: 23.3%; --b: 74.8%">
+        <video autoplay muted loop playsinline preload="metadata" poster="video/d1-setup.png" src="video/d1-setup.webm" aria-label="Recording: the toolkit's start page, the Architect preset chosen, the workflow strip, then the workspace with the node graph beside the 3D city."></video>
+        <div class="veil"></div>
+        <div class="part" style="left:0;width:23.3%;top:3.8%" data-focus="1"><b>Workflow and tool library</b></div>
+        <div class="part" style="left:23.3%;width:51.5%;top:3.8%" data-focus="2"><b>The model, from a protected view</b></div>
+        <div class="part" style="left:74.8%;width:25.2%;top:3.8%" data-focus="3"><b>Saved design versions</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Setting up the workflow</em>.</p><p class="src" style="margin-right: 10vw">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. A study tool: it does not determine compliance.</p></div>
+  <aside class="notes">
+    <p>On the screen, the checks are listed on the left, the workflow of nodes and the tower sit in the centre, and the right panel holds the design controls, the results with their evidence, and a trace of how each result was produced.</p>
+    <p>A designer arranges nodes around the questions they want to investigate, and each node reads the model in the centre.</p>
+    <p>Every result is saved against the version it describes, so a step can be revisited later.</p>
+    <p class="stage">[Play the recording: arranging the nodes.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="d2" data-time="30" data-who="Ruijie" data-title="Recorded demo · Choosing a starting model" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li><b>1</b><span>Setting up the workflow</span></li><li class="now" data-focus="1 2 3"><b>2</b><span>Choosing a starting model</span></li><li><b>3</b><span>Adding a tool for a specific question</span></li><li><b>4</b><span>Revising the tower in response to a result</span></li><li><b>5</b><span>Comparing and communicating the revision</span></li><li><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0"><div class="frame" style="--ar: 16 / 9"><video autoplay muted loop playsinline preload="metadata" poster="video/d2-start-model.png" src="video/d2-start-model.webm" aria-label="Recording: the Form step, the Start your massing row, the case-study list, then a Podium + Tower typology placed on the site."></video></div></div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Choosing a starting model</em>.</p><p class="src">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. The toolkit is a study tool for early design: it does not determine compliance. Starting options as implemented in the toolkit by Ruijie Liu.</p></div>
+  <aside class="notes">
+    <p>A designer can import a Rhino model, work through live sync with Rhino, or start inside the toolkit.</p>
+    <p>Starting inside, the choices are an empty lot, a building typology, or a case study.</p>
+    <p class="stage">[Play the recording: the import and live-sync options, then the three starting points.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="d3" data-time="30" data-who="Ruijie" data-title="Recorded demo · Adding a tool for a specific question" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li><b>1</b><span>Setting up the workflow</span></li><li><b>2</b><span>Choosing a starting model</span></li><li class="now" data-focus="1 2 3"><b>3</b><span>Adding a tool for a specific question</span></li><li><b>4</b><span>Revising the tower in response to a result</span></li><li><b>5</b><span>Comparing and communicating the revision</span></li><li><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0"><div class="frame" style="--ar: 16 / 9"><video autoplay muted loop playsinline preload="metadata" poster="video/d3-add-tool.png" src="video/d3-add-tool.webm" aria-label="Recording: Add tool opens the node list, Skyline silhouette is added, its results checklist appears, then the skyline analysis view opens beside the model."></video></div></div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Adding a tool</em> for a specific question.</p><p class="src">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. The toolkit is a study tool for early design: it does not determine compliance.</p></div>
+  <aside class="notes">
+    <p>To answer a specific question, the designer creates a node.</p>
+    <p>The node reads what it needs from the shared model, runs its check, and shows the result beside the model.</p>
+    <p class="stage">[Play the recording: create the node and run it on the starting model.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="d4" data-time="30" data-who="Ruijie" data-title="Recorded demo · Revising the tower in response to a result" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li><b>1</b><span>Setting up the workflow</span></li><li><b>2</b><span>Choosing a starting model</span></li><li><b>3</b><span>Adding a tool for a specific question</span></li><li class="now" data-focus="1 2 3"><b>4</b><span>Revising the tower in response to a result</span></li><li><b>5</b><span>Comparing and communicating the revision</span></li><li><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0"><div class="frame" style="--ar: 16 / 9"><video autoplay muted loop playsinline preload="metadata" poster="video/d4-revise.png" src="video/d4-revise.webm" aria-label="Recording: the target floor area is raised, the towers replaced, the podium storeys slider dragged, and the view-cone result updates."></video></div></div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Revising the tower</em> in response to a result.</p><p class="src">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. The toolkit is a study tool for early design: it does not determine compliance.</p></div>
+  <aside class="notes">
+    <p>The first result suggests a change to the massing.</p>
+    <p>When the designer changes the massing, the tower and the analysis update together.</p>
+    <p class="stage">[Play the recording: adjust the massing and watch the result update.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="d5" data-time="30" data-who="Ruijie" data-title="Recorded demo · Comparing and communicating the revision" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li><b>1</b><span>Setting up the workflow</span></li><li><b>2</b><span>Choosing a starting model</span></li><li><b>3</b><span>Adding a tool for a specific question</span></li><li><b>4</b><span>Revising the tower in response to a result</span></li><li class="now" data-focus="1 2 3"><b>5</b><span>Comparing and communicating the revision</span></li><li><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0"><div class="frame" style="--ar: 16 / 9"><video autoplay muted loop playsinline preload="metadata" poster="video/d5-compare.png" src="video/d5-compare.webm" aria-label="Recording: the revised option saved as Option B, then the Design options page with A and B side by side."></video></div></div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Comparing and communicating</em> the revision.</p><p class="src">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. The toolkit is a study tool for early design: it does not determine compliance.</p></div>
+  <aside class="notes">
+    <p>With the two versions side by side, we can identify the change that matters to the design.</p>
+    <p>A presentation drawing then communicates that finding to someone reviewing the proposal.</p>
+    <p class="stage">[Play the recording: the two versions side by side, then the presentation drawing.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="d6" data-time="30" data-who="Ruijie" data-title="Recorded demo · Exporting files for 3D print or rendering" data-chapter="The toolkit now and demo">
+  <div class="art">
+    <ol class="demo" style="grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0; inset: 34px 0 auto 0; gap: 2vw; --demo-fs: clamp(.9rem, 1.1vw, 1.25rem)"><li><b>1</b><span>Setting up the workflow</span></li><li><b>2</b><span>Choosing a starting model</span></li><li><b>3</b><span>Adding a tool for a specific question</span></li><li><b>4</b><span>Revising the tower in response to a result</span></li><li><b>5</b><span>Comparing and communicating the revision</span></li><li class="now" data-focus="1 2"><b>6</b><span>Exporting files for 3D print or rendering</span></li></ol>
+    <div class="screen" style="inset: 27vh 0 0"><div class="frame" style="--ar: 16 / 9"><video autoplay muted loop playsinline preload="metadata" poster="video/d6-export.png" src="video/d6-export.webm" aria-label="Recording: the Export transfer centre, geometry formats chosen, then the Presentation export tab."></video></div></div>
+  </div>
+  <div class="foot"><p class="msg">Recorded demo · <em>Exporting files</em> for 3D print or rendering.</p><p class="src">A recording of the Tower Design Toolkit at ruijieliu6.github.io/tower-design-toolkit, 4 December 2026, made headlessly from the live site. The toolkit is a study tool for early design: it does not determine compliance.</p></div>
+  <aside class="notes">
+    <p>The site or massing model and a drawing set can be exported for a 3D print or for rendering in other software.</p>
+    <p>Together the six steps show the proposal end to end: one shared model, checks that read from it, a revision whose results update with it, versions that can be compared, and files that leave the toolkit for the next stage of work.</p>
+    <p class="stage">[Play the recording: the export controls, then the exported model and drawing set.]</p>
+  </aside>
+</section>
+
+<section class="slide" id="s28" data-time="65" data-who="Ruijie" data-title="How could the toolkit support planning research?" data-chapter="Reflection">
+  <div class="art">
+    <div class="lay">
+      <figure class="plate bare fullpage cover" data-focus="2 4 6" data-hand="2:51 93;4:54 60;6:44 68"><img src="images/svg/b4-viewcones.svg" alt="Downtown Vancouver seen from Queen Elizabeth Park toward the North Shore mountains, with the view cones drawn as blue boxes and the buildings whose height they set in coral."></figure>
+    </div>
+  </div>
+  <img class="photo back" src="images/p-clouds.png" alt="" aria-hidden="true" style="--w: 40vw; left: -5vw; top: -7vh; opacity: .5">
+  <img class="cut" src="images/c2-mina-coffee.png" alt="A resident stands in profile with a coffee, looking toward the city." data-focus="7 8 9" data-hand="no" style="--h: min(50vh, 24vw); left: 2vw; bottom: 24vh">
+  <div class="foot"><p class="msg">How could the toolkit support <em>planning research</em>?</p><p class="src">Reflection, Board 4: a view-cone study from Queen Elizabeth Park. Blue boxes: view cones (study plan). Coral: buildings whose height a box sets. Grey: buildings left as they are. The figure and the clouds are machine-generated images.</p></div>
+  <aside class="notes">
+    <p>We returned to Queen Elizabeth Park for one final comparison.</p>
+    <p>What would Vancouver look like without its view cones?</p>
+    <p>A view cone protects a public sightline by limiting building heights along it.</p>
+    <p>On one site that limit shapes a proposal; followed across several blocks, it shapes a stretch of the skyline.</p>
+    <p>In this study we compare the two scenarios from the same viewpoint.</p>
+    <p>A planning rule like this can be represented as a node, so researchers could explore its effects on building heights and public views across several sites.</p>
+    <p>We began by asking how to design a tower with the whole city in mind.</p>
+    <p>Looking back from the park, the question works in both directions.</p>
+    <p>The city’s rules and public spaces shape the choices we make about a tower, and those choices, repeated across many sites, shape the city we see.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s29" data-time="35" data-who="Ruijie" data-title="Next steps" data-chapter="Next">
+  <div class="art" data-fig="next" role="img" aria-label="The shared tower model in the middle, with six cards round it: nodes that exchange information, users arranging their own process, where AI can help, testing with architects and designers, an open-source library, and tools that work together."></div>
+  <img class="cut" src="images/c2-family.png" alt="A family seen from behind; the woman points into the distance, a child sits on the man's shoulders." data-enter="2" data-focus="2" data-hand="no" style="--h: min(36vh, 18vw); right: 1vw; bottom: 12vh">
+  <div class="foot"><p class="msg">Next: an <em>open-source</em> toolkit, tested with <em>the people who will use it</em>.</p><p class="src" style="margin-right: 14vw">Our next steps, from the ARCH 540 Assignment 2 brief, UBC SALA, fall 2026, and our proposal. The figures are machine-generated images.</p></div>
+  <aside class="notes">
+    <p>Moving forward, our main focus is developing this prototype into a more connected and customizable workflow: how tool nodes exchange information, how users arrange their own design process, and where AI can meaningfully support.</p>
+    <p>We're also planning to test the workflow with potential users, particularly architects and designers who work on high-rise projects, to understand which functions are genuinely useful.</p>
+    <p>Open source is how the toolkit grows: a team can adapt a tool to its own practice, share what it develops, and contribute a new check back to the library for others to use.</p>
+    <p>Ultimately, we're interested in not just designing individual tools, but redesigning how these tools work together and how architects interact with them.</p>
+  </aside>
+</section>
+
+<section class="slide" id="s30" data-gesture="scan" data-time="25" data-who="Ruijie" data-title="Questions for you" data-chapter="Next">
+  <div class="ask solo">
+    <div class="join" data-focus="4">
+      <div class="qr" id="qr" role="img" aria-label="QR code for the Tower Design Toolkit website"></div>
+      <b>Try the tools, then tell us</b>
+      <a href="https://ruijieliu6.github.io/vancouver-tower-toolbench/" target="_blank" rel="noopener">ruijieliu6.github.io/vancouver-tower-toolbench</a>
+    </div>
+  </div>
+  <img class="photo back lower" src="images/p-crossing.png" alt="" aria-hidden="true">
+  <div class="foot"><span></span><p class="src">The feedback form on the site asks these in more detail. The street photograph is a machine-generated image.</p></div>
+  <aside class="notes">
+    <p>That's where we are right now, and we'd like your feedback on the direction and what we should prioritise next.</p>
+    <p>First: which of these checks would you actually use on a high-rise project?</p>
+    <p>Second: where would you let AI help, and where should it stay out?</p>
+    <p>And third: what should we build next?</p>
+    <p>Scan the code to try the tools and leave feedback.</p>
+  </aside>
+</section>
+
+<section class="slide refs-slide" id="s31" data-time="0" data-title="Sources and credits" data-chapter="">
+  <header class="refs-head"><h2>Sources and credits</h2><p>Not presented</p></header>
+  <div class="refs">
+    <p><em>Tools.</em> Vista, Program Value Visualizer and Form Studio: Ruijie Liu. Downtown Massing Tool and Sun &amp; Wind Studio: Sinnie Choi. Street Flow Lab: Sinnie Choi and Ruijie Liu. Tower Design Toolkit: Ruijie Liu and Sinnie Choi.</p>
+    <p><em>Studio.</em> ARCH 540, “Designing the Design”, UBC SALA, fall 2026; studio instructor Xun Liu. Assignment 2 brief: “From a Real Workflow to a Working Tool”.</p>
+    <p>Rossi, Aldo. <em>The Architecture of the City</em>. 1966; MIT Press, 1982, p. 29.</p>
+    <p><em>The hands.</em> Machine-generated photographs of hands (pen, pinch, open palm, pointing fingers, card, the two hands that tear the sheet, a hand holding a phone with its scanner open), cut out and screened; the coloured edges mark different users, as on the persona cut-outs. The view up to the sky between towers behind the pain-point pages is a machine-generated image.</p>
+    <p><em>Type.</em> Inter throughout; the Rossi quotation is set in Jost (Owen Earl, SIL Open Font License), loaded from Google Fonts.</p>
+    <p><em>Design Workflow Survey.</em> Our Google Form on how designers work today (steps, tools, time share, loops back, when checks happen, friction). 7 responses, 18 to 19 November 2026: six architects and one urban designer, four with over ten years of practice, five in teams of two to four. Small sample; the figures on pages 4, 5, 6 and 7 are counts of these seven answers, not percentages of the profession.</p>
+    <p>Buildner. <em>Vancouver Tall Challenge</em>, competition conditions, 2026.</p>
+    <p>City of Vancouver. <em>Public Views Guidelines</em>, amended 4 February 2026.</p>
+    <p>City of Vancouver. Zoning and Development By-law; Downtown Official Development Plan; Vancouver Building By-law.</p>
+    <p>Adebar, DeVall and Mutrie. “Evolution of High-rise Buildings in Vancouver, Canada.” <em>Structural Engineering International</em>, 2017.</p>
+    <p>Liu and Tian. <em>MCP-Driven Parametric Modeling</em>, 2025.</p>
+    <p>Autodesk Forma; Rhino, Grasshopper, Ladybug and Speckle; TestFit: vendor documentation, as mapped in our research report.</p>
+    <p>Girard, Willem. Solar Shading Explorer. ARCH 540, fall 2026.</p>
+    <p><em>Workflow research.</em> Ten steps, seven pain points, roles and gates: our report for Assignment 2, 60 sources, drafted with a GPT model and peer-reviewed in two rounds with Claude.</p>
+    <p><em>Title page.</em> The 50 selected iterations, “Vancouver Tall – 50 Selected Iterations”, our team's Rhino model, one tower per layer (01 to 50), each drawn from its own surfaces; they stand 269 to 303 m, set out evenly in the model's order. The city round them is drawn to show the layout, after Le Corbusier’s Plan Voisin and Ville Contemporaine; it is not a survey of any real place.</p>
+    <p><em>Skyline elevation.</em> City of Vancouver open data, building footprints 2009 (roof and base elevations), Downtown local area, buildings 6 m and taller: 2,917 outlines, 2.6 km wide, seen from the south, no vertical exaggeration.</p>
+    <p><em>Screenshots and recordings.</em> The authors' own tools; the six demo clips were recorded headlessly from the Tower Design Toolkit site on 4 December 2026 and play without sound.</p>
+    <p><em>Competition boards.</em> “Ways to Build Higher: Vancouver Commons Designed with the Proposed Interactive Design Toolkit”, four boards for the Vancouver Tall Challenge, 30 November 2026. The toolkit screen, the inputs and outputs diagram, the three designs, the street view, site plan and site section, the sky views, the information layers, the four points of view, the four “how the toolkit helps” drawings (page 14), the “Nodes used” rows under the three towers and the view-cone study are cropped from those boards and their drawings. Heights, areas, counts and check results are as stated on the boards.</p>
+    <p><em>Figures of people and photographs.</em> Every halftone figure, hand, cloud and street photograph on this board is a machine-generated image (made 4 December 2026 for this board, in the manner of our competition boards), not a photograph of real people or places.</p>
+    <p><em>Iteration matrix.</em> “Tower massing languages: 140 controlled iterations”, our own study: six massing languages learned from built towers, each crossing two variables from the same 44 × 44 m, 280 m block.</p>
+    <p><em>Tool counts.</em> 41 tools in five phases, counted from the tool library drawn on Board 1; 13, 12 and 11 tools from the “Nodes used” rows on Board 2.</p>
+    <p><em>Information layers.</em> City of Vancouver documents and open datasets, as stated on Board 4.</p>
+    <p><em>Toolbench diagrams.</em> Pages 6, 7, 8, 10, 11 and 12 show the diagrams from our site, ruijieliu6.github.io/vancouver-tower-toolbench (“How it works”, chapters 1 to 4), as drawn there; the step pictograms were drawn with GPT image generation for that site. The toolkit interface on page 9 and in the demo frames is the site's screenshot of the Tower Design Toolkit.</p>
+    <p><em>This board.</em> Chapters one to four from the Tower Design Toolkit website as at the mid review, 23 October 2026; the rest from the competition boards. Drawings by the authors, built with help from Claude (Anthropic); GSAP for motion.</p>
+    <p>These are study tools for early design. They do not check compliance, size structure or prove feasibility.</p>
+  </div>
+  <aside class="notes"><p>Not presented.</p></aside>
+</section>
+
+<!-- practice controls and the chapter bar -->
+<nav class="chapters" id="chapters" aria-label="Chapters"></nav>
+<div class="controls" id="controls">
+  <button type="button" id="btn-prev" title="Back (left arrow)" aria-label="Back">&larr;</button>
+  <button type="button" id="btn-next" title="Next sentence, then next page (right arrow or Space)" aria-label="Next">&rarr;</button>
+  <button type="button" id="btn-help" aria-pressed="false" title="Keys (?)">Keys</button>
+  <button type="button" id="btn-script" aria-pressed="false" title="Show or hide the script (S)">Script</button>
+  <button type="button" id="btn-hand" aria-pressed="true" title="Show or hide the pointing hand (H)">Hand</button>
+  <button type="button" id="btn-timer" aria-pressed="false" title="Start or pause the timer (T)">Timer</button>
+  <button type="button" class="present" id="btn-present" title="Present full screen with no script (F)">Present</button>
+</div>
+<aside class="script" id="script" aria-live="polite"><h4 id="script-h"></h4><div class="now" id="script-now"></div><div class="next" id="script-next"></div></aside>
+<nav class="timebar" aria-label="Talk time"><div class="scale" id="scale"></div><button class="clock" id="clock" type="button" title="Start or pause the timer (T)">0:00</button></nav>
+<div class="help" id="help">
+  <div><kbd>→</kbd><kbd>Space</kbd>next sentence, then next page</div>
+  <div><kbd>←</kbd>back</div>
+  <div><kbd>S</kbd>script on or off</div>
+  <div><kbd>F</kbd>present, <kbd>Esc</kbd>back to practice</div>
+  <div><kbd>T</kbd>timer, <kbd>R</kbd>reset</div>
+  <div><kbd>B</kbd>play this page's drawing again</div>
+  <div><kbd>H</kbd>pointing hand on or off</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/toolbench-svg.js"></script>
+<script src="js/iso-icons.js"></script>
+<script src="js/board1-icons.js"></script>
+<script src="js/toolbench.js"></script>
+<script src="js/iterations.js"></script>
+<script src="js/pagesources.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/board.js"></script>
+</body>
+</html>
