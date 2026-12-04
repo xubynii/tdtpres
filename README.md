@@ -5,19 +5,9 @@ Ruijie Liu and Sinnie Choi · ARCH 540, UBC SALA · fall 2026 · final review 10
 
 **Live board:** https://xubynii.github.io/tdtpres/
 
-This is the animated board for our final review of the Tower Design Toolkit, an open-source toolkit built around one shared tower model. The board has 30 pages in seven chapters:
+This is the animated board for our final review of the Tower Design Toolkit, an open-source toolkit built around one shared tower model.
 
-1. The question
-2. Pain points and background research
-3. The proposal
-4. Three tower designs
-5. The toolkit now and demo
-6. Reflection
-7. Next
-
-The talk runs to 13:45, and each page carries its own speaking script.
-
-The toolkit itself is at https://ruijieliu6.github.io/vancouver-tower-toolbench/
+The toolkit itself is at https://ruijieliu6.github.io/tower-design-toolkit/#/start
 
 ## Presenting
 
@@ -35,17 +25,6 @@ Open the live link in Chrome or Edge, full screen.
 
 The buttons in the top-right corner do the same things. The bar along the bottom shows the chapters and the time for each page. Click a segment to jump to that page.
 
-## Running it locally
-
-There is no build step. Clone the repo and open `index.html` in a browser, or serve the folder:
-
-```
-git clone https://github.com/xubynii/tdtpres.git
-cd tdtpres
-python -m http.server 8000
-```
-
-Then go to http://localhost:8000. The page loads GSAP and the QR-code library from cdnjs, and the Jost font from Google Fonts. It needs an internet connection the first time.
 
 ## How it is made
 
