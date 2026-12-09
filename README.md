@@ -23,6 +23,8 @@ Open the live link in Chrome or Edge, full screen.
 
 The **Timer** and **Present** buttons in the top-right corner do the same as `T` and `F`. The bar along the bottom shows the chapters and the time for each page. Click a segment to jump to that page.
 
+On an iPad (or any touch screen) there is no keyboard, so the board also answers the hand: tap the right third of a page for the next sentence, the left third to go back, or swipe sideways; the `‹` `›` buttons at the bottom right do the same, and an **Exit** button beside them leaves present mode. A swipe up or down still moves page to page. Landscape is the presenting orientation; in portrait the pages stack and scroll like the phone layout.
+
 
 ## How it is made
 

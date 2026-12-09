@@ -242,15 +242,19 @@
   function present(on) {
     document.body.classList.toggle('presenting', on);
     const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
+    const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
     try {
-      if (on) { if (el.requestFullscreen && !document.fullscreenElement) { const p = el.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } }
-      else if (document.fullscreenElement && document.exitFullscreen) { const p = document.exitFullscreen(); if (p && p.catch) p.catch(() => {}); }
+      if (on) { if (req && !isFull()) { const p = req.call(el); if (p && p.catch) p.catch(() => {}); } }
+      else if (isFull() && exit) { const p = exit.call(document); if (p && p.catch) p.catch(() => {}); }
     } catch (e) { /* the frame refused full screen: the page still presents in its window */ }
     go(cur, step.get(slides[cur]) || 0);
   }
   $('#btn-present').addEventListener('click', () => present(true));
   let wasFull = false;
   document.addEventListener('fullscreenchange', () => { if (wasFull && !document.fullscreenElement) document.body.classList.remove('presenting'); wasFull = !!document.fullscreenElement; });
+  /* iPad Safari fires the webkit-prefixed event and may refuse full screen altogether: present mode then stays a page state */
+  document.addEventListener('webkitfullscreenchange', () => { const full = !!(document.fullscreenElement || document.webkitFullscreenElement); if (wasFull && !full) document.body.classList.remove('presenting'); wasFull = full; });
   addEventListener('pointermove', () => {
     if (!document.body.classList.contains('presenting')) return;
     document.body.classList.add('cursor');
@@ -260,6 +264,31 @@
 
   const replay = $('#replay');
   if (replay) replay.addEventListener('click', () => play(slides[0], true));
+
+  /* ---------- touch (iPad): the on-screen back/next buttons, a tap on the page's right or left third,
+     and a horizontal swipe; a vertical swipe still scrolls page to page through scroll-snap ---------- */
+  const tnPrev = $('#tn-prev'), tnNext = $('#tn-next'), tnExit = $('#tn-exit');
+  if (tnPrev) tnPrev.addEventListener('click', () => prev());
+  if (tnNext) tnNext.addEventListener('click', () => next());
+  if (tnExit) tnExit.addEventListener('click', () => present(false));
+  let touch = null;
+  const inControl = t => !!(t && t.closest && t.closest('button, a, input, textarea, select, [data-tap="off"]'));
+  addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !e.isPrimary || inControl(e.target)) { touch = null; return; }
+    touch = { x: e.clientX, y: e.clientY, t: performance.now() };
+  }, { passive: true });
+  addEventListener('pointerup', e => {
+    if (!touch || e.pointerType !== 'touch') return;
+    const dx = e.clientX - touch.x, dy = e.clientY - touch.y, dt = performance.now() - touch.t;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { dx < 0 ? next() : prev(); return; }   // a horizontal swipe
+    if (dt < 400 && Math.abs(dx) < 10 && Math.abs(dy) < 10) {                                        // a tap, clear of the bars
+      if (e.clientY < 72 || e.clientY > innerHeight - 96) return;
+      const x = e.clientX / innerWidth;
+      if (x > 0.62) next(); else if (x < 0.22) prev();
+    }
+  }, { passive: true });
+  addEventListener('pointercancel', () => { touch = null; });
 
   const NAV = ['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'ArrowLeft', 'ArrowUp', 'PageUp', 'Home', 'End'];
   addEventListener('keydown', e => {
