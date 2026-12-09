@@ -128,7 +128,23 @@
   FIGS.tb_tools = host => {
     const svg = mount(host, 'v2B');
     if (!svg) return {};
-    focus(svg.$$('.v2-tool'), '1');                               // sentence 1: the tools and the steps they cover
+    /* a logo before each tool's name (Sinnie, 9 Dec review: "add logos for the first three", "make a logo for these if there
+       isnt one"): the vendors' own marks for Forma, Rhino, Grasshopper and TestFit; our own marks for our prototypes */
+    const LOGOS = { 'Autodesk Forma': ['forma.png'], 'Rhino + Grasshopper': ['rhino.png', 'grasshopper.png'], 'TestFit': ['testfit.svg'],
+      'Vista': ['vista.svg'], 'Downtown Massing Tool': ['dtmass.svg'], 'Program Value Visualizer': ['pvv.svg'], 'Solar Shading Explorer': ['sse.svg'] };
+    svg.$$('.v2-tool').forEach(row => {
+      const files = LOGOS[row.dataset.t], name = row.querySelector('.v2-toolname');
+      if (!files || !name) return;
+      const y = +name.getAttribute('y') - 24, S = 30;
+      files.forEach((f, i) => {
+        const im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+        im.setAttribute('href', 'images/logos/' + f); im.setAttribute('class', 'v2-logo');
+        im.setAttribute('x', String(24 + i * (S + 6))); im.setAttribute('y', String(y)); im.setAttribute('width', String(S)); im.setAttribute('height', String(S));
+        row.insertBefore(im, name);
+      });
+      name.setAttribute('x', String(24 + files.length * (S + 6) + 6));
+    });
+    focus(svg.$$('.v2-tool'), '1');                              // sentence 1: the tools and the steps they cover
     const bands = svg.$$('.v2-cityband'), notes = svg.$$('.v2-cap.acc');
     focus([bands[0], notes[0], svg.$('.v2-col[data-k="7"]')], '2 3');   // sentences 2 and 3: the City enquiry and the City's decision light together
     focus([bands[1], notes[1], svg.$('.v2-col[data-k="10"]')], '2 3');  // (Sinnie, 4 Dec review: "can these highlight at the same time")

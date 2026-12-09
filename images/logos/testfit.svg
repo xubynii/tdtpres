@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- TestFit's favicon, as live's: the white "tf" mark on an orange rounded square. The mark is
+       the logo's (src/assets/brand/testfit-logo.svg); favicons cannot read CSS variables, so the
+       orange is the brand orange (br-orange-500 in tokens.css) written out. -->
+  <rect width="256" height="256" rx="28" fill="#fc481f" />
+  <g fill="#fff" transform="translate(53 35.9) scale(3.27)">
+    <path d="M20.896 23.6165L23.3352 16.0618H13.9074L18.8972 0.632812H10.9552L0.0078125 34.4914L3.81665 39.9312H15.6207L18.0599 32.3764H8.63215L11.4634 23.6165H20.896Z" />
+    <path d="M43.5439 23.6173L45.988 16.0625H32.8288L27.389 19.8713L15.9141 55.3609H23.8512L28.8409 39.9319H38.2686L40.7127 32.3771H31.2849L34.1162 23.6173H43.5439Z" />
+  </g>
+</svg>

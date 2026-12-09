@@ -805,6 +805,47 @@ p.eyebrow { position: absolute; left: 0; top: 0; z-index: 2; }
 /* s30, "add a flash to show a picture taken" (hands.js scan) */
 .flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; background: #fff; opacity: 0; }
 
+/* ---------- sixth review, 9 Dec 2026 ---------- */
+/* s09 / s12 / s13, "decrease all lineweight for all slides like this" a third time: the dark connectors were already ~1 px;
+   now ~0.5 px and mid grey instead of near black, so they read lighter on any screen. */
+.tb.b1 .v2-dedge, .tb.b1 .tdt-link { stroke-width: .75; stroke: #7d868f; }
+.tb.b1 svg.v2-focus .v2-dedge-g.on .v2-dedge { stroke-width: 1.3; stroke: #4a535b; }
+.tb.b1 .v2-loop, .tb.b1 .tdt-wire, .tb.b1 .tdt-spoke { stroke-width: .7; }
+.tb.b1 .v2-main, .tb.b1 .v2-track { stroke-width: 1.2; }
+.tb.b1 .tdt-rowbox { stroke-width: .6; }
+.dwg .ln { stroke-width: .5px; }
+.dwg .thick { stroke-width: .8px; }
+.dwg .card { stroke-width: .6px; }
+
+/* s27, "text should be all on the same height here and organized": every drawing sits in a box of one height,
+   bottom-aligned, so the four captions start on one line */
+.helps { align-items: stretch; }
+.helps .plate { display: grid; grid-template-rows: 44vh auto; align-items: end; row-gap: 1.6vh; }
+.helps .plate img { height: 44vh; max-height: 44vh; width: 100%; object-fit: contain; object-position: center bottom; }
+.helps figcaption { align-self: start; text-align: left; }
+
+/* s28, "remove the sky here, and make the img extend to fill up the screen": no chapter sky, the view fills the page */
+#s28::before { display: none; }
+#s28 .art { position: absolute; inset: 0; z-index: 0; }
+#s28 .plate.fullpage.cover { position: absolute; inset: 0; }
+#s28 .plate.fullpage.cover img { width: 100vw; height: 100vh; object-fit: cover; object-position: center 45%; }
+#s28 .foot { position: relative; z-index: 2; }
+
+/* s16, "make this into an exploded animation that highlights each layer one by one" (FIGS.layers): the 11 plates in one
+   stack over the site, pulled apart, each lit in turn with its legend beside it; the check list from the old s24 on the right */
+#s16 .art { position: absolute; top: 3vh; bottom: 26vh; left: 0; right: 0; }
+.layers3d { position: absolute; left: 4vw; top: 0; bottom: 0; width: 58vw; }
+.layers3d .lstack { position: absolute; left: 17vw; top: 0; width: 25vw; height: 100%; }
+.layers3d .pl { position: absolute; left: 0; width: 25vw; height: auto; top: calc(var(--k, 0) * var(--pitch, 4.4vh)); }
+.layers3d .llegend { position: absolute; left: 0; top: 0; width: 16vw; height: 100%; }
+.layers3d .lg { position: absolute; left: 0; width: calc(var(--lw) * .16vw); height: auto; opacity: 0; }
+#s16 .l3-checks { position: absolute; right: 4vw; top: 6vh; width: 31vw; }
+.layers3d .pl.dim { filter: saturate(.1) contrast(.45) brightness(1.38); }   /* the plates not being described: washed out, still opaque */
+
+#s28 .lay { position: absolute; inset: 0; padding: 0; }
+#s28 .plate.fullpage.cover img { position: absolute; left: 0; top: -6vh; height: 101vh; }   /* the park label clears the chapter bar */
+#s28 > img.cut { bottom: 31vh !important; }   /* the resident stands above the eyebrow */
+
 /* ---------- iPad and other touch screens (9 Dec) ----------
    The bars keep clear of the rounded corners and the home indicator; the buttons grow to a
    finger's size; back/next and a way out of present mode appear on screen, because there is no

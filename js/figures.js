@@ -894,6 +894,97 @@
     return { intro: t, reset };
   };
 
+  /* ------------------------------------------------------------------ s19 designs A, B and C turning */
+  /* sixth review (9 Dec): "i want the 3d models instead of the drawings and it should have an animation where it spins".
+     The meshes are the printed models (js/models-abc.js), drawn as white solids with dark edges, turning slowly.
+     data-model="A|B|C", data-start = start angle in degrees. Without three.js or WebGL the board's drawing stays. */
+  FIGS.spin3d = host => {
+    const TH = window.THREE, data = window.TDT_MODELS && window.TDT_MODELS[host.dataset.model];
+    if (!TH || !data) return {};
+    let r;
+    try { r = new TH.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return {}; }
+    const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
+    const q = new Int16Array(b64(data.v)), pos = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) pos[i] = q[i] * data.s;
+    const g = new TH.BufferGeometry();
+    g.setAttribute('position', new TH.BufferAttribute(pos, 3)); g.setIndex(new TH.BufferAttribute(new Uint16Array(b64(data.i)), 1));
+    g.rotateX(-Math.PI / 2); g.computeBoundingBox();
+    const bb = g.boundingBox, c = new TH.Vector3(); bb.getCenter(c); g.translate(-c.x, -bb.min.y, -c.z);
+    const solid = g.toNonIndexed(); solid.computeVertexNormals();
+    const scene = new TH.Scene(), turn = new TH.Group();
+    turn.add(new TH.Mesh(solid, new TH.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+    turn.add(new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0x2b3036 })));
+    /* a thin dark outline round the silhouette: the back faces, pushed out a little along their normals */
+    const hull = solid.clone(), hp = hull.attributes.position, hn = hull.attributes.normal, OUT = (bb.max.y - bb.min.y) * 0.0035;
+    for (let i = 0; i < hp.count; i++) hp.setXYZ(i, hp.getX(i) + hn.getX(i) * OUT, hp.getY(i) + hn.getY(i) * OUT, hp.getZ(i) + hn.getZ(i) * OUT);
+    turn.add(new TH.Mesh(hull, new TH.MeshBasicMaterial({ color: 0x2b3036, side: TH.BackSide })));
+    scene.add(turn, new TH.AmbientLight(0xffffff, 0.7));
+    const d = new TH.DirectionalLight(0xffffff, 0.45); d.position.set(-1, 2, 1.5); scene.add(d);
+    const d2 = new TH.DirectionalLight(0xffffff, 0.18); d2.position.set(1.5, 0.5, -1); scene.add(d2);
+    const size = new TH.Vector3(); bb.getSize(size);
+    const rad = Math.hypot(size.x, size.z) / 2, H = size.y, EL = 22 * Math.PI / 180;
+    const cam = new TH.OrthographicCamera(-1, 1, 1, -1, -H * 4, H * 4);
+    cam.position.set(0, Math.sin(EL), Math.cos(EL)).multiplyScalar(H); cam.lookAt(0, H / 2, 0);
+    // the turning model fits a box rad wide each side and H plus the tilted footprint tall
+    const halfW = rad * 1.04, halfH = (H * Math.cos(EL) + 2 * rad * Math.sin(EL)) / 2 * 1.04, midY = H / 2;
+    r.setClearColor(0x000000, 0); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const cv = r.domElement; cv.className = 'spin3d-cv'; cv.setAttribute('aria-hidden', 'true');
+    host.appendChild(cv); host.classList.add('live');
+    const start = (+host.dataset.start || 0) * Math.PI / 180, st = { a: start };
+    const draw = () => { turn.rotation.y = st.a; r.render(scene, cam); };
+    const fit = () => {
+      const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+      r.setSize(w, h, false);
+      const k = Math.max(halfW / (w / 2), halfH / (h / 2));
+      cam.left = -w / 2 * k; cam.right = w / 2 * k; cam.top = h / 2 * k; cam.bottom = -h / 2 * k;
+      cam.position.set(0, midY + Math.sin(EL) * H, Math.cos(EL) * H); cam.lookAt(0, midY, 0);
+      cam.updateProjectionMatrix(); draw();
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(host);
+    fit();
+    const reset = () => { st.a = start; draw(); };
+    const loop = LOOP({ repeatDelay: 0 });
+    if (!loop) return { reset };
+    loop.fromTo(st, { a: start }, { a: start + Math.PI * 2, duration: 16, ease: 'none', onUpdate: draw });
+    const t = TL();
+    t.from(cv, { autoAlpha: 0, y: 24, duration: 0.6 }, 0.1 + (host.dataset.model.charCodeAt(0) - 65) * 0.15);
+    return { intro: t, loop, reset };
+  };
+
+  /* ------------------------------------------------------------------ s16 the eleven layers, exploded */
+  /* sixth review (9 Dec): "make this into an exploded animation that highlights each layer one by one".
+     The plates arrive as one tight stack over the site, pull apart, then each in turn slides out and lights,
+     its legend beside it, while the others dim; then all come back together and it begins again. */
+  FIGS.layers = host => {
+    const pl = [...host.querySelectorAll('.pl')], lg = [...host.querySelectorAll('.lg')];
+    if (!pl.length) return {};
+    const N = pl.length, PITCH = 4.4, TIGHT = 0.9;              // vh between plates, open and closed
+    pl.forEach((p, k) => { p.style.setProperty('--k', k); p.style.zIndex = String(N - k); });   // 01 on top, as on the board
+    const lgTop = k => `calc(${k} * ${PITCH}vh + 5vh)`;   // beside the middle of its plate
+    lg.forEach((l, k) => { l.style.top = lgTop(k); });
+    const box = host.querySelector('.lstack');
+    const reset = () => { if (!G) return; G.set(box, { '--pitch': `${TIGHT}vh` }); G.set(pl, { x: 0, opacity: 1 }); G.set(lg, { autoAlpha: 0 }); };
+    const t = TL();
+    if (!t) { box.style.setProperty('--pitch', `${PITCH}vh`); lg.forEach(l => (l.style.opacity = 1)); return {}; }
+    t.set(box, { '--pitch': `${TIGHT}vh` }, 0).set(pl, { x: 0, opacity: 1 }, 0).set(lg, { autoAlpha: 0 }, 0);
+    t.from(pl, { y: '-3vh', autoAlpha: 0, duration: 0.5, stagger: 0.03, ease: 'steps(4)' }, 0.1);
+    t.to(box, { '--pitch': `${PITCH}vh`, duration: 1.3, ease: 'steps(9)' }, 0.8);     // pulled apart, stop-motion like the rest of the board
+    const loop = LOOP({ repeatDelay: 0.4 });
+    const HOLD = 1.5;
+    pl.forEach((p, k) => {
+      const at = 2.4 + k * HOLD;                                  // 2.4 s first: the stack opens, all eleven together
+      loop.call(() => pl.forEach((q, j) => q.classList.toggle('dim', j !== k)), null, at);   // washed out but solid: no map shows through another
+      loop.to(pl.filter((_, j) => j !== k), { x: 0, duration: 0.3, ease: 'steps(3)' }, at);
+      loop.to(p, { opacity: 1, x: '4vw', duration: 0.35, ease: 'steps(4)' }, at);
+      loop.to(lg.filter((_, j) => j !== k), { autoAlpha: 0, duration: 0.2 }, at);
+      loop.to(lg[k], { autoAlpha: 1, duration: 0.3 }, at + 0.1);
+    });
+    loop.call(() => pl.forEach(q => q.classList.remove('dim')), null, 2.4 + N * HOLD);
+    loop.to(pl, { x: 0, duration: 0.4, ease: 'steps(4)' }, 2.4 + N * HOLD);
+    loop.to(lg, { autoAlpha: 0, duration: 0.3 }, 2.4 + N * HOLD);
+    return { intro: t, loop, reset };
+  };
+
   /* ------------------------------------------------------------------ four points of view: the bubbles take their turn */
   /* Sinnie, 4 Dec, second review: "add animation where their speech bubble is highlighted one by one left to right" */
   FIGS.voices = host => {
