@@ -897,3 +897,11 @@ body.presenting .touchnav .tn-exit { display: grid; }
 .spin3d .spin3d-cv { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
 .spin3d.live .spin3d-fb { display: none; }
 .spin3d-fb { width: 100%; height: 100%; object-fit: contain; }
+/* s16, seventh review: the lit layer flies from the deck and opens as a flat plan on the right */
+#s16 .lplan { position: absolute; right: 5vw; top: 2vh; width: min(30vw, 58vh); aspect-ratio: 1; }
+#s16 .lplan .pv { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; visibility: hidden; }
+#s16 .lfly { position: absolute; z-index: 30; height: auto; pointer-events: none; opacity: 0; visibility: hidden; }
+/* s18, seventh review: "this page should be spread out and laid out evenly": one row, even gaps, centred in the space above the title */
+#s18 .types5 { position: absolute; left: 0; right: 0; top: 0; bottom: 0; height: auto; display: grid; grid-auto-flow: column; place-content: center space-evenly; align-items: end; gap: 0; }
+#s18 .types5 .tplate { width: calc(var(--w) * 1.04); }
+#s18 .types5 figcaption { text-align: center; }

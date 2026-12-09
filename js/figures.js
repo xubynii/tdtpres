@@ -963,14 +963,35 @@
     const lgTop = k => `calc(${k} * ${PITCH}vh + 5vh)`;   // beside the middle of its plate
     lg.forEach((l, k) => { l.style.top = lgTop(k); });
     const box = host.querySelector('.lstack');
-    const reset = () => { if (!G) return; G.set(box, { '--pitch': `${TIGHT}vh` }); G.set(pl, { x: 0, opacity: 1 }); G.set(lg, { autoAlpha: 0 }); };
+    /* seventh review (9 Dec): "show a 2d view version on the side, make it expand and fly from the deck and replace the side
+       pass fail diagram". A copy of the lit plate flies from the deck to the panel on the right and opens into its plan
+       (images/svg/layers/plan-NN.svg, the same drawing turned flat by vector/layers_plan.py). */
+    const art = host.closest('.art') || host.parentNode, panel = art.querySelector('.lplan');
+    const pv = panel ? [...panel.querySelectorAll('.pv')] : [];
+    let fly = null;
+    if (panel) { fly = document.createElement('img'); fly.className = 'lfly'; fly.alt = ''; fly.setAttribute('aria-hidden', 'true'); art.appendChild(fly); }
+    const flyTo = k => {
+      if (!G || !panel || !pv[k]) return;
+      const ar = art.getBoundingClientRect(), sc = art.offsetWidth / (ar.width || 1);
+      const P = pl[k].getBoundingClientRect(), Q = panel.getBoundingClientRect();
+      const rel = r => ({ left: (r.left - ar.left) * sc, top: (r.top - ar.top) * sc, width: r.width * sc, height: r.height * sc });
+      const a = rel(P), b = rel(Q);
+      fly.src = pl[k].src;
+      G.killTweensOf([fly, ...pv]);
+      G.set(fly, { left: a.left, top: a.top, width: a.width, autoAlpha: 1 });
+      G.to(pv.filter((_, j) => j !== k), { autoAlpha: 0, duration: 0.2, delay: 0.45 });
+      G.to(fly, { left: b.left + b.width * 0.02, top: b.top + b.height * 0.3, width: b.width * 0.96, duration: 0.55, ease: 'steps(6)' });
+      G.to(fly, { autoAlpha: 0, duration: 0.25, delay: 0.5 });
+      G.fromTo(pv[k], { autoAlpha: 0, scale: 0.55, rotation: -45, scaleY: 0.45 }, { autoAlpha: 1, scale: 1, rotation: 0, scaleY: 1, duration: 0.5, delay: 0.45, ease: 'steps(5)' });
+    };
+    const reset = () => { if (!G) return; G.set(box, { '--pitch': `${TIGHT}vh` }); G.set(pl, { x: 0, opacity: 1 }); G.set(lg, { autoAlpha: 0 }); if (fly) G.set(fly, { autoAlpha: 0 }); G.set(pv, { autoAlpha: 0 }); };
     const t = TL();
     if (!t) { box.style.setProperty('--pitch', `${PITCH}vh`); lg.forEach(l => (l.style.opacity = 1)); return {}; }
     t.set(box, { '--pitch': `${TIGHT}vh` }, 0).set(pl, { x: 0, opacity: 1 }, 0).set(lg, { autoAlpha: 0 }, 0);
     t.from(pl, { y: '-3vh', autoAlpha: 0, duration: 0.5, stagger: 0.03, ease: 'steps(4)' }, 0.1);
     t.to(box, { '--pitch': `${PITCH}vh`, duration: 1.3, ease: 'steps(9)' }, 0.8);     // pulled apart, stop-motion like the rest of the board
     const loop = LOOP({ repeatDelay: 0.4 });
-    const HOLD = 1.5;
+    const HOLD = 2.0;
     pl.forEach((p, k) => {
       const at = 2.4 + k * HOLD;                                  // 2.4 s first: the stack opens, all eleven together
       loop.call(() => pl.forEach((q, j) => q.classList.toggle('dim', j !== k)), null, at);   // washed out but solid: no map shows through another
@@ -978,10 +999,12 @@
       loop.to(p, { opacity: 1, x: '4vw', duration: 0.35, ease: 'steps(4)' }, at);
       loop.to(lg.filter((_, j) => j !== k), { autoAlpha: 0, duration: 0.2 }, at);
       loop.to(lg[k], { autoAlpha: 1, duration: 0.3 }, at + 0.1);
+      loop.call(() => flyTo(k), null, at + 0.4);
     });
     loop.call(() => pl.forEach(q => q.classList.remove('dim')), null, 2.4 + N * HOLD);
     loop.to(pl, { x: 0, duration: 0.4, ease: 'steps(4)' }, 2.4 + N * HOLD);
     loop.to(lg, { autoAlpha: 0, duration: 0.3 }, 2.4 + N * HOLD);
+    if (pv.length) { loop.to(pv, { autoAlpha: 0, duration: 0.3 }, 2.4 + N * HOLD); t.set(pv, { autoAlpha: 0 }, 0); }
     return { intro: t, loop, reset };
   };
 
