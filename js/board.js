@@ -281,7 +281,7 @@
   /* ---------- the code that opens the site ---------- */
   const qr = $('#qr');
   if (qr) {
-    const url = 'https://ruijieliu6.github.io/vancouver-tower-toolbench/';
+    const url = 'https://ruijieliu6.github.io/tower-design-toolkit/#/guided';
     try { new window.QRCode(qr, { text: url, width: 512, height: 512, colorDark: '#000000', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M }); }
     catch (e) { qr.textContent = 'Open the link below.'; qr.style.color = '#0B0E14'; qr.style.fontSize = '14px'; }
   }
