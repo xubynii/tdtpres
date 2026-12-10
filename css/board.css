@@ -1016,3 +1016,15 @@ body.presenting .touchnav .tn-exit { display: grid; }
 .dwg .rt .ln.thick { stroke-width: 2.6px; }
 .dwg .flow { stroke-width: 2.6px; }
 .tb .v2-logo-tile { fill: #fff; stroke: #d5dae0; stroke-width: 1.2; }
+
+/* ---------- Title page, line weights (final review, 10 Dec 2026, Ruijie: "make the first page's drawing cleaner and adjust
+   its line weights"): three levels. The 50 towers carry the heavy profile line; the housing next to them is a medium
+   grey; the city beyond drops to a faint ground, and the dotted skyline under it is lighter, so the towers read first. ---------- */
+#s01::before { opacity: .34; }
+#s01 .dwg .vs-block { stroke-opacity: .26; stroke-width: .5px; fill-opacity: .5; }
+#s01 .dwg .vs-block.far { stroke-opacity: .13; fill-opacity: .25; }
+#s01 .dwg .vs-path { stroke-opacity: .1; }
+#s01 .dwg .vs { stroke-opacity: .42; stroke-width: .45px; }
+#s01 .dwg .low.far { opacity: .34; }
+#s01 .dwg .low .vs-t { fill-opacity: .8; }
+#s01 .dwg .it { filter: drop-shadow(0 0 .45px #17242c) drop-shadow(0 0 .45px #17242c) contrast(1.06); }
