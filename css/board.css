@@ -939,4 +939,7 @@ body.presenting .touchnav .tn-exit { display: grid; }
 .art:has(> .screen) > .demo span { white-space: nowrap; }
 /* tenth review, "move this here": the step row drops into the empty band beside the title */
 .art:has(> .screen) > .demo { inset: calc(100% + 8vh) 0 auto auto !important; }
+
+/* 10 Dec, eleventh review, s30: "Next is here": the chapter eyebrow above the QR card, on the card's left edge */
+#s30 > .s30-eb { position: absolute; left: 3.7vw; top: 19vh; margin: 0; z-index: 3; }
 .art:has(> .screen) > .demo li + li::before { display: block; left: -1.3vw; top: 50%; transform: translateY(-50%); font-size: clamp(.6rem, .75vw, .9rem); }

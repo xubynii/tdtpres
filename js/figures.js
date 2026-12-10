@@ -35,6 +35,30 @@
     const pts = [e, [base[0] + d1[1] * w, base[1] - d1[0] * w], [base[0] - d1[1] * w, base[1] + d1[0] * w]].map(p => p.map(n1).join(',')).join(' ');
     return `<path${id ? ` id="${id}"` : ''} class="ln thick${col ? ' s-' + col : ''} ${cls}" d="M${n1(s[0])} ${n1(s[1])}Q${n1(c[0])} ${n1(c[1])} ${n1(base[0])} ${n1(base[1])}"/><polygon class="dot ${col ? 'f-' + col : 'f-text'} ah" points="${pts}"/>`;
   }
+  /* (10 Dec, eleventh review, page 11: "revise all the dotted line in all the slides": drawing a line on by its own dash
+     pattern wiped a dotted or dashed line's pattern, so it drew as a solid line and only turned dotted at the end. A dotted
+     line is now uncovered by a mask whose stroke draws on instead, so it stays dotted the whole time.) */
+  function isDashed(el) { const a = el.getAttribute('stroke-dasharray'), c = getComputedStyle(el).strokeDasharray; return !!((a && a !== 'none') || (c && c !== 'none')); }
+  function dashedPen(el, len, dur, pfx) {
+    const svg = el.ownerSVGElement, NS = 'http://www.w3.org/2000/svg';
+    if (!svg || !window.gsap) return null;
+    let defs = svg.querySelector(':scope > defs.pen-masks');
+    if (!defs) { defs = document.createElementNS(NS, 'defs'); defs.setAttribute('class', 'pen-masks'); svg.prepend(defs); }
+    dashedPen.n = (dashedPen.n || 0) + 1;
+    const id = pfx + dashedPen.n, m = document.createElementNS(NS, 'mask');
+    m.id = id; m.setAttribute('maskUnits', 'userSpaceOnUse');
+    m.setAttribute('x', '-100000'); m.setAttribute('y', '-100000'); m.setAttribute('width', '200000'); m.setAttribute('height', '200000');
+    const c = el.cloneNode(false);
+    [...c.attributes].forEach(a => { if (!/^(d|x1|y1|x2|y2|points|x|y|width|height|rx|ry|cx|cy|r)$/.test(a.name)) c.removeAttribute(a.name); });
+    const cs = getComputedStyle(el), sw = parseFloat(cs.strokeWidth) || 1;
+    c.setAttribute('style', `fill:none;stroke:#fff;stroke-width:${Math.max(sw * 4, sw + 12)}px;stroke-linecap:butt;opacity:1;vector-effect:${cs.vectorEffect || 'none'}`);
+    m.appendChild(c); defs.appendChild(m);
+    const url = `url(#${id})`, sub = gsap.timeline();
+    sub.fromTo(el, { attr: { mask: url } }, { attr: { mask: url }, duration: 0.01, immediateRender: true }, 0);
+    sub.fromTo(c, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut' }, 0);
+    sub.to(el, { attr: { mask: 'none' }, duration: 0.01 }, dur);
+    return sub;
+  }
   /** Draw solid lines on, as if by a pen. */
   /* (Sinnie, 4 Dec review, page 13: "arrow heads should show up after the full line shows up, revise for all slides":
      an arrow's head (the .ah polygon after its path) stays hidden until the line has been drawn to its end) */
@@ -44,7 +68,9 @@
       const len = el.getTotalLength ? el.getTotalLength() : 0;
       if (!len) return;
       const at = typeof pos === 'number' ? pos + i * stagger : i ? `<${stagger}` : pos;
-      t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
+      const sub = isDashed(el) && dashedPen(el, len, dur, 'penmF');
+      if (sub) t.add(sub, at);
+      else t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
       const head = el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('.ah') ? el.nextElementSibling : null;
       /* eighth review: hidden from the start (and again on every replay), shown when its line is done ('>' = the line's end) */
       if (head) t.fromTo(head, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: true }, '>');
@@ -914,9 +940,13 @@
     const solid = g.toNonIndexed(); solid.computeVertexNormals();
     const scene = new TH.Scene(), turn = new TH.Group();
     turn.add(new TH.Mesh(solid, new TH.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
-    turn.add(new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0x2b3036 })));
-    /* a thin dark outline round the silhouette: the back faces, pushed out a little along their normals */
-    const hull = solid.clone(), hp = hull.attributes.position, hn = hull.attributes.normal, OUT = (bb.max.y - bb.min.y) * 0.0035;
+    /* (10 Dec, eleventh review, page 16: "make the lineweight light grey, only outline is a darker thicker color":
+       the inside edges light grey, as on the 53 towers, and the dark outline about 2.5 times as thick, pushed out along
+       smoothed normals so its corners stay closed) */
+    turn.add(new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0xa9aeb5 })));
+    /* a dark outline round the silhouette: the back faces, pushed out a little along their normals */
+    const hull = g.clone(); hull.computeVertexNormals();
+    const hp = hull.attributes.position, hn = hull.attributes.normal, OUT = (bb.max.y - bb.min.y) * 0.009;
     for (let i = 0; i < hp.count; i++) hp.setXYZ(i, hp.getX(i) + hn.getX(i) * OUT, hp.getY(i) + hn.getY(i) * OUT, hp.getZ(i) + hn.getZ(i) * OUT);
     turn.add(new TH.Mesh(hull, new TH.MeshBasicMaterial({ color: 0x2b3036, side: TH.BackSide })));
     scene.add(turn, new TH.AmbientLight(0xffffff, 0.7));

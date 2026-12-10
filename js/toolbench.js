@@ -89,6 +89,30 @@
      pages: the heads were taken off only when a line's turn came, so they showed early, and again on every replay.
      Now the heads are off from the start and come back with a tween of their own at the line's end, which GSAP
      also undoes when the page is played again.) */
+  /* (10 Dec, eleventh review, page 11: "revise all the dotted line in all the slides": drawing a line on by its own dash
+     pattern wiped a dotted or dashed line's pattern, so it drew as a solid line and only turned dotted at the end. A dotted
+     line is now uncovered by a mask whose stroke draws on instead, so it stays dotted the whole time.) */
+  function isDashed(el) { const a = el.getAttribute('stroke-dasharray'), c = getComputedStyle(el).strokeDasharray; return !!((a && a !== 'none') || (c && c !== 'none')); }
+  function dashedPen(el, len, dur, pfx) {
+    const svg = el.ownerSVGElement, NS = 'http://www.w3.org/2000/svg';
+    if (!svg || !window.gsap) return null;
+    let defs = svg.querySelector(':scope > defs.pen-masks');
+    if (!defs) { defs = document.createElementNS(NS, 'defs'); defs.setAttribute('class', 'pen-masks'); svg.prepend(defs); }
+    dashedPen.n = (dashedPen.n || 0) + 1;
+    const id = pfx + dashedPen.n, m = document.createElementNS(NS, 'mask');
+    m.id = id; m.setAttribute('maskUnits', 'userSpaceOnUse');
+    m.setAttribute('x', '-100000'); m.setAttribute('y', '-100000'); m.setAttribute('width', '200000'); m.setAttribute('height', '200000');
+    const c = el.cloneNode(false);
+    [...c.attributes].forEach(a => { if (!/^(d|x1|y1|x2|y2|points|x|y|width|height|rx|ry|cx|cy|r)$/.test(a.name)) c.removeAttribute(a.name); });
+    const cs = getComputedStyle(el), sw = parseFloat(cs.strokeWidth) || 1;
+    c.setAttribute('style', `fill:none;stroke:#fff;stroke-width:${Math.max(sw * 4, sw + 12)}px;stroke-linecap:butt;opacity:1;vector-effect:${cs.vectorEffect || 'none'}`);
+    m.appendChild(c); defs.appendChild(m);
+    const url = `url(#${id})`, sub = gsap.timeline();
+    sub.fromTo(el, { attr: { mask: url } }, { attr: { mask: url }, duration: 0.01, immediateRender: true }, 0);
+    sub.fromTo(c, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut' }, 0);
+    sub.to(el, { attr: { mask: 'none' }, duration: 0.01 }, dur);
+    return sub;
+  }
   function pen(t, els, pos, dur = 0.6, stagger = 0) {
     list(els).forEach((el, i) => {
       const len = el.getTotalLength ? el.getTotalLength() : 0;
@@ -96,7 +120,10 @@
       const at = pos + i * stagger;
       if (el.dataset.me === undefined) { el.dataset.me = el.getAttribute('marker-end') || ''; el.dataset.ms = el.getAttribute('marker-start') || ''; }
       const me = el.dataset.me, ms = el.dataset.ms;
-      t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
+      /* eleventh review: dotted lines keep their dots while they draw (see dashedPen) */
+      const sub = isDashed(el) && dashedPen(el, len, dur, 'penmT');
+      if (sub) t.add(sub, at);
+      else t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
       if (me || ms) {
         const off = {}, on = {};
         if (me) { off['marker-end'] = 'none'; on['marker-end'] = me; }
