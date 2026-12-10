@@ -1030,3 +1030,13 @@ body.presenting .touchnav .tn-exit { display: grid; }
 /* (10 Dec, morning, Ruijie: "the towers' outline a little thinner: if it is 2 pt make it 1 pt": the extra profile shadow that
    doubled the outline is gone; what is left is the outline drawn in the cut-outs themselves, about half as heavy on screen) */
 #s01 .dwg .it { filter: contrast(1.06); }
+
+/* ---- slide 3, the tower section redrawn with its inside (10 Dec, Ruijie: "a heavier line on the outer outline", "more detail,
+   more real"). Three weights: the outer profile heavy (it scales with the drawing), what is cut solid but thin, everything seen
+   beyond the cut as hairlines. The furniture, people, cars and trees are <use> copies of the pieces in the figure's <defs>. ---- */
+.dwg .sect .prof { stroke-width: 1.9px; vector-effect: none; stroke-linejoin: miter; stroke-linecap: square; }
+.dwg .sec-cut { fill: var(--text); stroke: none; }
+.dwg .sect .dt { fill: none; stroke: #4d545b; stroke-width: .45px; stroke-linejoin: round; stroke-linecap: round; }
+.dwg .sect .pp { fill: var(--text); fill-opacity: .82; stroke: none; }
+.dwg .sect .tr { fill: none; stroke: #7b8288; stroke-width: .5px; stroke-linecap: round; }
+.dwg .sect .dt, .dwg [id^="rl-"], .dwg [id^="rl-"] * { vector-effect: non-scaling-stroke; }

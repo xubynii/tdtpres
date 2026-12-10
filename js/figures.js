@@ -331,6 +331,156 @@
   };
 
   /* ------------------------------------------------------------------ 3 six rule books */
+  /* The tower as a building section, redrawn for the final review (Ruijie, 10 Dec: "the section lacks detail and its form is not
+     real enough for a tower section; add a heavier line on the outer outline"). A generic residential tower, not a real building:
+     27 levels over a double-height lobby (flats, a garden room two storeys high behind its own terrace, two set-back penthouse floors), a podium of three levels
+     on one side and a pavilion on the other, three basement levels of parking on a raft with a lift pit, a core with two lift
+     shafts and a dog-leg stair. Three line weights: the outer profile heavy, the cut slabs and walls solid but thin, the
+     furniture, people, cars and trees as hairlines. 18 units a storey (about 3.2 m). */
+  function towerSection(focus) {
+    const n1 = n => Math.round(n * 10) / 10;
+    const SX0 = 728, SX1 = 872, GND = 640, FF = 18, L2 = GND - 36, ROOF = L2 - 27 * FF;          // tower faces; levels: 604, roof 118
+    const PL0 = 668, PLR = L2 - 2 * FF, PR1 = 938, PRR = L2;                                      // podium left (roof 568), pavilion right (roof 604)
+    const PHX = 850, PHL = ROOF + 2 * FF;                                                         // penthouse: its right face, terrace level 154
+    const AM0 = L2 - 10 * FF, AM1 = L2 - 12 * FF, AMX = SX0 + 14;                                 // garden room 424 to 388, glazing set back to 742
+    const BX0 = PL0, BX1 = 960, BL = 17, RAFT = GND + 3 * BL, RB = RAFT + 5, PIT = RB + 7;        // basement box, raft 691 to 696, pit to 703
+    const CX0 = 779, CX1 = 823, CW = 1.8, LA = CX0 + CW, LB = 793.4, LC = 806, SA = LC + CW, SB = CX1 - CW, OVR = ROOF - 21;   // core, overrun top 97
+    const TS = 1;                                                                                 // slab thickness
+    let seed = 20261210; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), pick = a => a[Math.floor(r() * a.length)];
+    const cut = (x0, y0, x1, y1, cls = 'sec-cut') => `<rect class="${cls}" x="${n1(x0)}" y="${n1(y0)}" width="${n1(x1 - x0)}" height="${n1(y1 - y0)}"/>`;
+    const fill = (x0, y0, x1, y1) => `<rect class="sec-fill" x="${n1(x0)}" y="${n1(y0)}" width="${n1(x1 - x0)}" height="${n1(y1 - y0)}"/>`;
+    const use = (id, x, y, sx = 1, sy = sx, cls = 'dt') => `<use href="#rl-${id}" class="${cls}" transform="translate(${n1(x)} ${n1(y)}) scale(${sx} ${sy})"/>`;
+    const man = (x, y, kind = 'p1', flip = false, k = 1) => use(kind, x, y, (flip ? -1 : 1) * k, k, 'pp');
+    const tree = (x, y, k) => use('tree', x, y, k, k, 'tr');
+
+    let s = `<defs><pattern id="rl-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="lo" x1="0" y1="0" x2="0" y2="5"/></pattern>`
+      + `<linearGradient id="rl-fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>`
+      + `<mask id="rl-earth" maskUnits="userSpaceOnUse" x="540" y="${GND}" width="520" height="56"><rect x="540" y="${GND}" width="520" height="56" fill="url(#rl-fade)"/></mask>`
+      // people: standing, walking, sitting (10 units tall as drawn; the feet at 0,0)
+      + `<g id="rl-p1"><circle cx="0" cy="-9.05" r=".95"/><path d="M-1.5-7.5Q-1.5-8-.9-8H.9Q1.5-8 1.5-7.5L1.7-4.5H1.15L1-6.9V-4.4L.95 0H.15L.05-4H-.05L-.15 0H-.95L-1-4.4V-6.9L-1.15-4.5H-1.7Z"/></g>`
+      + `<g id="rl-p2"><circle cx=".2" cy="-9.05" r=".95"/><path d="M-1.3-7.5Q-1.3-8-.7-8H1.1Q1.7-8 1.7-7.5L2.3-4.7 1.8-4.5 1.2-6.6V-4.4L2.3 0H1.4L.3-3.7-.9 0H-1.8L-.8-4.4V-6.6L-1.5-4.5-2-4.7Z"/></g>`
+      + `<g id="rl-p3"><circle cx="0" cy="-7.35" r=".95"/><path d="M-.9-5.9Q-.9-6.3-.4-6.3H.4Q.9-6.3.9-5.9V-3.6H2.7V0H1.9V-2.7H-.9Z"/></g>`
+      // furniture, the floor at 0, drawn to the right of 0
+      + `<path id="rl-bed" d="M0 0V-4.6M0-3.4H11.5V-1.2M0-1.2H11.5M11.5-1.2V0M.6-3.4Q2-4.7 3.4-3.4"/>`
+      + `<path id="rl-table" d="M0 0V-5.4M0-2.6H2.4V0M3.6-4.2H10.2M4.4-4.2V0M9.4-4.2V0M13.8 0V-5.4M13.8-2.6H11.4V0"/>`
+      + `<path id="rl-sofa" d="M0 0V-4.8Q0-5.4.7-5.4T1.4-4.8V-2.8H9V-3.6Q9-4.2 9.7-4.2T10.4-3.6V0ZM0-1H10.4"/>`
+      + `<path id="rl-counter" d="M0 0V-5H3.4V0M0-8H2.6V-12H0ZM.6-5V-5.9H2V-5"/>`
+      + `<path id="rl-desk" d="M0-4H7.5M.6-4V0M6.9-4V0M2.4-4V-5M1.2-5H3.8V-7.6H1.2ZM9 0V-2.6H11.2V0M11.2-2.6V-5.6"/>`
+      + `<path id="rl-shelf" d="M0 0V-10.5H2.4V0ZM0-2.6H2.4M0-5.2H2.4M0-7.8H2.4"/>`
+      + `<path id="rl-plant" d="M.4 0L.8-2H2.4L2.8 0ZM1.6-2C1.6-4 .2-4.6 0-6M1.6-2C1.6-4.4 3-5 3.4-6.6M1.6-2V-7.4M1.6-4.2C.9-5 .9-6 1.1-6.8M1.6-4.2C2.3-5.2 2.2-6.2 2.1-7"/>`
+      + `<path id="rl-lamp" d="M0 0V3.2M-1.5 4.8Q0 2.4 1.5 4.8Z"/>`
+      + `<g id="rl-car"><path d="M1-1.6Q.2-1.8.4-3L1-4.4 6.4-4.8 9.2-7.6Q9.6-8 10.4-8H17Q17.8-8 18.4-7.4L21-4.8 23.8-4.2Q24.8-3.8 24.8-2.6V-1.6H21.6A2.2 2.2 0 0 0 17.2-1.6H8A2.2 2.2 0 0 0 3.6-1.6ZM10-7.2 8-4.9H13.2V-7.2ZM14.2-7.2V-4.9H19.6L17.4-7.2Z"/><circle cx="5.8" cy="-1.7" r="1.7"/><circle cx="19.4" cy="-1.7" r="1.7"/></g>`
+      + `<g id="rl-tree"><path d="M-9-22a7 7 0 0 1-2-11 8 8 0 0 1 5-12 9 9 0 0 1 14-2 8 8 0 0 1 6 12 7 7 0 0 1-3 12 8 8 0 0 1-11 2 7 7 0 0 1-9-1z"/><path d="M0 0V-37M0-22L-5-32M0-26L6-36M0-30L-3-41M-5-32L-8-35M6-36L9-38"/></g>`
+      + `</defs>`;
+
+    s += `<g class="sect"${focus}>`;
+    // ---- the ground: earth hatched and fading down, outside the basement box
+    s += `<g class="gr" mask="url(#rl-earth)"><rect x="548" y="${GND}" width="${BX0 - 548}" height="56" fill="url(#rl-hatch)"/><rect x="${BX1}" y="${GND}" width="${1052 - BX1}" height="56" fill="url(#rl-hatch)"/></g>`;
+    // ---- white inside the building
+    const GD = `M548 ${GND}H${BX0}V${RB}H${CX0 - 3}V${PIT}H${LC + CW + 3}V${RB}H${BX1}V${GND}H1052`;                                             // the ground and the basement box
+    const PD = `M${PL0} ${GND}V${PLR - 6}h2v6H${SX0}V${AM0}H${AMX}V${AM1}H${SX0}V${ROOF - 6}h2v6H${CX0}V${OVR}H${CX1}V${ROOF}H${PHX - 2}v-6h2V${PHL}H${SX1}V${PRR}H${PR1 - 2}v-6h2V${GND}`;   // the building against the sky
+    s += `<path class="sec-fill" d="M${BX0} ${GND}V${RB}H${CX0 - 3}V${PIT}H${LC + CW + 3}V${RB}H${BX1}V${GND}Z"/><path class="sec-fill" d="${PD}Z"/>`;
+
+    // ---- the site: street trees, people, a car, a canopy
+    let site = tree(598, GND, 0.8) + tree(632, GND, 1) + tree(968, GND, 1) + tree(1002, GND, 0.8);                    // kept clear of the cards' leaders
+    site += man(612, GND, 'p2') + man(618.5, GND, 'p1', false, 0.72) + man(648, GND, 'p1') + man(655, GND, 'p2', true) + man(984, GND, 'p1') + man(989.5, GND, 'p1', false, 0.7) + man(1022, GND, 'p2', true) + man(1028, GND, 'p1', false, 0.95);
+    site += use('car', 550, GND);
+    site += `<path class="dt" d="M${PL0} ${GND - 21}H${PL0 - 17}v1.4H${PL0}M${PL0 - 15} ${GND - 21}L${PL0} ${GND - 29}"/>`;                                   // entrance canopy on a tie rod
+    s += `<g class="site">${site}</g>`;
+
+    // ---- interiors: everything seen beyond the cut, as hairlines
+    let inn = '';
+    // glazing just inside the profile, storey by storey
+    inn += `<path class="dt gl" d="M${SX0 + 1.8} ${PLR}V${AM0}M${AMX + 1.8} ${AM0}V${AM1}M${SX0 + 1.8} ${AM1}V${ROOF}M${SX1 - 1.8} ${PRR}V${PHL}M${PHX - 1.8} ${PHL}V${ROOF}M${PL0 + 1.8} ${GND}V${PLR}M${PR1 - 1.8} ${GND}V${PRR}"/>`;
+    // balustrades: the garden room's edge, the penthouse terrace, the roof
+    inn += `<path class="dt" d="M${SX0 + 0.9} ${AM0}v-6h${AMX - SX0 - 4}M${SX1 - 0.9} ${PHL}v-6h-${SX1 - PHX - 4}"/>`;
+    // the stair: a dog-leg, two flights a storey, from the lowest basement to the roof
+    const flights = (y0, y1, n = 9) => { const h = (y0 - y1) / 2 / n, w = (SB - SA - 1.2) / n; let d = `M${n1(SA + 0.6)} ${n1(y0)}`; for (let i = 0; i < n; i++) d += `v${n1(-h)}h${n1(w)}`; for (let i = 0; i < n; i++) d += `v${n1(-h)}h${n1(-w)}`; return d; };
+    let st = flights(RAFT, RAFT - BL) + flights(RAFT - BL, RAFT - 2 * BL) + flights(RAFT - 2 * BL, GND) + flights(GND, GND - 18) + flights(GND - 18, L2);
+    for (let y = L2; y > ROOF + 1; y -= FF) st += flights(y, y - FF);
+    inn += `<path class="dt st" d="${st}"/>`;
+    // the lifts: two shafts, a car in each, ropes to the machine room, a counterweight
+    inn += `<path class="dt" stroke-dasharray="1.5 2.5" d="M${LB} ${RAFT}V${OVR + 2}"/>`;
+    const car = (x0, x1, y) => `<rect class="dt" x="${n1(x0 + 1.2)}" y="${n1(y - 13.4)}" width="${n1(x1 - x0 - 2.4)}" height="12.8"/><path class="dt" d="M${n1((x0 + x1) / 2)} ${n1(y - 13.4)}V${OVR + 7}M${n1(x0 + 3.2)} ${n1(y - 0.6)}v-12.8"/>`;
+    inn += car(LA, LB, L2 - 6 * FF) + car(LB, LC, L2 - 19 * FF);
+    inn += `<rect class="dt" x="${n1(LB - 2.6)}" y="${L2 - 21 * FF}" width="1.8" height="7"/><rect class="dt" x="${n1(LC - 2.8)}" y="${L2 - 4 * FF}" width="1.8" height="7"/>`;
+    inn += `<circle class="dt" cx="${n1((LA + LB) / 2)}" cy="${OVR + 5.2}" r="2"/><circle class="dt" cx="${n1((LB + LC) / 2)}" cy="${OVR + 5.2}" r="2"/><path class="dt" d="M${LA + 1} ${OVR + 9}H${LC - 1}"/>`;
+    // a typical flat on each side of the core: one room wall stacked up the tower, furniture and people that differ by floor
+    const KIT = [['bed', 11.5], ['table', 13.8], ['sofa', 10.4], ['desk', 11.2], ['shelf', 2.4], ['plant', 3.4]];
+    const room = (x0, x1, y, wallSide) => {
+      // fills x0..x1 on the floor at y: a kitchen counter against the core wall, then two or three pieces, then perhaps a person
+      let m = '', a = x0 + 1.2, b = x1 - 1.2;
+      if (wallSide === 'r') { m += use('counter', b, y, -1, 1); b -= 5.4; } else if (wallSide === 'l') { m += use('counter', a, y, 1, 1); a += 5.4; }
+      let x = a + r() * 2.5, guard = 0;
+      while (x < b - 3 && guard++ < 6) {
+        const [id, w] = pick(KIT);
+        if (x + w > b) { if (w > 6) continue; break; }
+        const flip = r() < 0.5 && id !== 'shelf' && id !== 'plant';
+        m += flip ? use(id, x + w, y, -1, 1) : use(id, x, y);
+        if (id === 'table' && r() < 0.6) m += man(x + (r() < 0.5 ? 1.2 : 12.6), y - 2.6, 'p3', r() < 0.5 ? false : true, 0.92);
+        if (id === 'sofa' && r() < 0.5) m += man(x + 4 + r() * 3, y - 2.8, 'p3', flip, 0.92);
+        x += w + 1.6 + r() * 4;
+      }
+      if (r() < 0.45) m += man(a + 3 + r() * (b - a - 6), y, pick(['p1', 'p1', 'p2']), r() < 0.5, 0.9 + r() * 0.1);
+      if (r() < 0.3) m += use('lamp', a + 4 + r() * (b - a - 8), y - FF + TS);
+      return m;
+    };
+    const WL = SX0 + 27, WR = SX1 - 25;                                                          // the stacked room walls
+    for (let k = 0; k < 27; k++) {
+      const y = L2 - k * FF, garden = y === AM0 || y === AM0 - FF, pent = k >= 25;
+      if (!garden) {
+        inn += room(SX0 + 2, WL, y, null) + room(WL + 1, CX0, y, 'r');
+        inn += cut(WL, y - FF + TS, WL + 1, y, 'sec-cut wl');
+      }
+      const xr = pent ? PHX : SX1;
+      inn += room(CX1, pent ? xr - 2 : WR, y, 'l');
+      if (!pent) { inn += room(WR + 1, xr - 2, y, null); inn += cut(WR, y - FF + TS, WR + 1, y, 'sec-cut wl'); }
+    }
+    // the garden room: two storeys high behind its own terrace, a tree, a bench, people
+    inn += tree(AMX + 13, AM0, 0.46) + use('plant', AMX + 3, AM0, 1.3) + use('sofa', AMX + 21, AM0) + man(AMX + 26, AM0 - 2.8, 'p3', false, 0.92) + man(SX0 + 5, AM0, 'p1') + man(SX0 + 9.4, AM0, 'p1', false, 0.66) + use('lamp', AMX + 28, AM1 + TS, 1.3);
+    // the penthouse terrace and the roof: planting, people, a pergola, the plant screen, a mast
+    inn += use('plant', PHX + 3, PHL, 1.2) + man(PHX + 12, PHL, 'p1') + use('table', PHX + 5, PHL, 0.8);
+    inn += `<path class="dt" d="M${SX0 + 8} ${ROOF}v-11h26v11M${SX0 + 5} ${ROOF - 11}h32M${SX0 + 12} ${ROOF - 11}v-1.2M${SX0 + 18} ${ROOF - 11}v-1.2M${SX0 + 24} ${ROOF - 11}v-1.2M${SX0 + 30} ${ROOF - 11}v-1.2"/>` + man(SX0 + 15, ROOF, 'p1') + man(SX0 + 24, ROOF, 'p2', true) + use('plant', SX0 + 40, ROOF, 1.25);
+    inn += `<path class="dt" d="M${CX1 + 4} ${ROOF}v-10h20v10M${CX1 + 4} ${ROOF - 7.5}h20M${CX1 + 4} ${ROOF - 5}h20M${CX1 + 4} ${ROOF - 2.5}h20M${n1((CX0 + CX1) / 2)} ${OVR}V${OVR - 24}M${n1((CX0 + CX1) / 2 - 3)} ${OVR - 17}h6"/>`;
+    // the podium: a shop at the street, two office floors, a roof garden; the pavilion: a cafe under a roof terrace
+    inn += use('shelf', PL0 + 5, GND, 1.3) + use('table', PL0 + 14, GND) + man(PL0 + 33, GND, 'p1') + man(PL0 + 44, GND, 'p2', true) + use('lamp', PL0 + 24, L2 + TS, 1.4) + use('lamp', PL0 + 42, L2 + TS, 1.4);
+    inn += use('desk', PL0 + 5, L2) + use('desk', PL0 + 26, L2) + man(PL0 + 15.2, L2 - 2.6, 'p3', true, 0.92) + use('shelf', PL0 + 50, L2) + use('desk', PL0 + 9, L2 - FF) + man(PL0 + 31, L2 - FF, 'p1') + use('sofa', PL0 + 40, L2 - FF);
+    inn += tree(PL0 + 22, PLR, 0.34) + use('plant', PL0 + 32, PLR, 1.2) + man(PL0 + 41, PLR, 'p1') + man(PL0 + 46, PLR, 'p1', false, 0.7);
+    inn += use('table', SX1 + 8, GND) + man(SX1 + 9.2, GND - 2.6, 'p3', false, 0.92) + use('table', SX1 + 32, GND) + man(SX1 + 44.6, GND - 2.6, 'p3', true, 0.92) + man(SX1 + 56, GND, 'p1') + use('lamp', SX1 + 15, L2 + TS, 1.4) + use('lamp', SX1 + 39, L2 + TS, 1.4);
+    inn += tree(SX1 + 44, PRR, 0.42) + use('plant', SX1 + 8, PRR, 1.2) + man(SX1 + 22, PRR, 'p2') + use('sofa', SX1 + 27, PRR, 0.9);
+    // the lobby, two storeys high: a desk, a tall plant, people, lights
+    inn += use('desk', SX0 + 12, GND, 1.25) + man(SX0 + 19, GND, 'p1') + use('plant', SX0 + 38, GND, 1.9) + man(CX1 + 12, GND, 'p2') + man(CX1 + 19, GND, 'p1', false, 0.7) + use('sofa', CX1 + 27, GND, 1.1)
+      + use('lamp', SX0 + 14, L2 + TS, 2.2) + use('lamp', SX0 + 30, L2 + TS, 2.2) + use('lamp', CX1 + 16, L2 + TS, 2.2) + use('lamp', CX1 + 34, L2 + TS, 2.2);
+    // the basements: cars on three levels
+    const bays = [[BX0 + 4, 700 - 2], [700 + 2, SX0 - 2], [SX0 + 2, CX0 - 2], [CX1 + 2, SX1 - 2], [SX1 + 2, 916 - 2], [916 + 2, BX1 - 4]];
+    for (let lv = 1; lv <= 3; lv++) bays.forEach(([a, b], i) => { if (r() < 0.78) { const flip = r() < 0.5, x = a + (b - a - 25) * r(); inn += flip ? use('car', x + 25, GND + lv * BL, -1, 1) : use('car', x, GND + lv * BL); } });
+    s += `<g class="sec-in">${inn}</g>`;
+
+    // ---- everything cut: slabs, walls, columns, the raft
+    let c = '';
+    for (let k = 0; k <= 27; k++) {
+      const y = L2 - k * FF, xr = k >= 26 ? PHX : SX1, t = k === 27 ? 1.5 : TS;
+      if (y !== AM0 - FF) c += cut(SX0, y, CX0 + CW, y + t, 'sec-cut fl') + cut(SX0, y, SX0 + 1.8, y + 3, 'sec-cut fl');                       // left wing and its edge beam
+      c += cut(CX1 - CW, y, xr, y + t, 'sec-cut fl') + cut(xr - 1.8, y, xr, y + 3, 'sec-cut fl');                                                // right wing and its edge beam
+    }
+    c += cut(PL0, L2, SX0, L2 + TS) + cut(PL0, L2 - FF, SX0, L2 - FF + TS) + cut(PL0, PLR, SX0, PLR + 1.5) + cut(SX1, PRR, PR1, PRR + 1.5);       // podium floors and roofs
+    c += cut(PL0, L2, PL0 + 1.8, L2 + 3) + cut(PL0, L2 - FF, PL0 + 1.8, L2 - FF + 3) + cut(PL0, PLR, PL0 + 1.8, PLR + 3) + cut(PR1 - 1.8, PRR, PR1, PRR + 3);
+    c += cut(SX0 - 0.8, PLR, SX0 + 0.8, GND) + cut(SX1 - 0.8, PRR, SX1 + 0.8, GND);                                                               // the tower's columns down through the base
+    c += cut(BX0, GND, BX1, GND + 1.5);                                                                                                          // ground floor slab
+    for (let lv = 1; lv <= 2; lv++) c += cut(BX0, GND + lv * BL, CX0 + CW, GND + lv * BL + TS) + cut(CX1 - CW, GND + lv * BL, BX1, GND + lv * BL + TS);
+    c += cut(BX0, GND, BX0 + 2.2, RAFT) + cut(BX1 - 2.2, GND, BX1, RAFT);                                                                        // retaining walls
+    [700, SX0, SX1, 916].forEach(x => { c += cut(x - 0.8, GND + 1.5, x + 0.8, RAFT); });                                                         // basement columns
+    c += cut(BX0, RAFT, CX0 + CW, RB) + cut(LC, RAFT, BX1, RB) + cut(CX0 - 3, RB - 0.2, LC + CW + 3, PIT) + `<rect class="sec-fill" x="${LA}" y="${RAFT}" width="${n1(LC - LA)}" height="7"/>`;   // the raft and the lift pit
+    c += cut(CX0, OVR, CX0 + CW, RAFT + 7) + cut(LC, OVR, LC + CW, RAFT + 7) + cut(CX1 - CW, OVR, CX1, RAFT) + cut(CX0, OVR, CX1, OVR + 1.2);   // core walls, the overrun's roof
+    s += `<g class="sec-cuts">${c}</g>`;
+
+    // ---- the outer profile, heavy: the ground, the basement box, then the building against the sky
+    s += `<path class="ln thick prof gnd" d="${GD}"/>`;
+    s += `<path class="ln thick prof shaft" d="${PD}"/>`;
+    s += `</g>`;
+    return s;
+  }
+
   FIGS.rules = host => {
     // each rule book with a picture of what it governs (Sinnie, 4 Dec: "make this more visual"): toolbench step pictograms,
     // the Board 1 "Building code" icon, and the toolbench's drawn economics pictogram for money
@@ -338,35 +488,14 @@
       [60, 80, 'Density (FSR)', 'Zoning By-law, Downtown ODP', 1, 'img:images/picto/step-fsr.png'], [60, 330, 'Height and views', 'Public Views Guidelines', '1 2', 'img:images/picto/step-views.png'], [60, 580, 'Floor plate size', 'Floor plate bulletin', 1, 'img:images/picto/step-floorplate.png'],
       [1100, 80, 'Shadows on parks', 'City shadow-study rules', 1, 'img:images/picto/step-solar.png'], [1100, 330, 'Building code', 'Vancouver Building By-law', 1, 'img:images/icons/io-code.png'], [1100, 580, 'Money', 'Cost guides, City charges', 1, 'iso:economics'],
     ];
-    const TY = [230, 410, 590], CW = 440, CH = 140;
+    const TY = [234, 380, 523], CW = 440, CH = 140;
     /* the tower as a building section (Sinnie, 4 Dec review: "make this look like an actual section of a building (more
-       detailed)", "add a white fill"): two basement levels, a three-storey podium, the shaft with its slabs, a core with
-       the lift shaft and the stair, a parapet and a plant room on the roof. Cut lines heavy, slabs regular, hatch light. */
-    /* redrawn (Sinnie, 4 Dec, second review: "revise this tower drawing, it looks wrong"): a shaft wide enough to read,
-       slabs drawn as slabs, a hatched core with its lift shaft and a stair beside it, a podium of three storeys with a
-       double-height lobby, two basements, a plant room with a parapet, and the ground hatched. Three line weights: the
-       cut outline heavy, slabs and walls regular, hatch and the stair light. */
-    const SX0 = 728, SX1 = 872, TOP = 118, GND = 640, POD = 90, POD0 = 680, POD1 = 920, B0 = 692, B1 = 908, BB = 712, CX0 = 788, CX1 = 812, FF = 18;
-    let s = `<defs><pattern id="rl-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="lo" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`;
-    s += `<g class="sect"${F('1 2')}>`;
-    s += `<rect class="sec-fill" x="${B0}" y="${GND}" width="${B1 - B0}" height="${BB - GND}"/>`;                              // basements
-    s += `<rect class="sec-fill" x="${POD0}" y="${GND - POD}" width="${POD1 - POD0}" height="${POD}"/>`;                      // podium
-    s += `<rect class="sec-fill" x="${SX0}" y="${TOP}" width="${SX1 - SX0}" height="${GND - TOP}"/>`;                          // shaft
-    s += `<rect class="sec-fill" x="770" y="${TOP - 26}" width="60" height="26"/>`;                                            // plant room
-    const slab = (x0, x1, y) => `<rect class="sec-slab fl" x="${x0}" y="${y - 3}" width="${x1 - x0}" height="3"/>`;
-    for (let y = GND - 36; y > TOP + 6; y -= FF) s += slab(SX0, SX1, y);                                                       // tower floors, the lobby double height
-    s += slab(POD0, SX0, GND - 30) + slab(SX1, POD1, GND - 30) + slab(POD0, SX0, GND - 60) + slab(SX1, POD1, GND - 60);        // podium floors
-    s += slab(B0, B1, GND + 36);                                                                                               // between the basements
-    s += `<rect class="sec-core" x="${CX0}" y="${TOP}" width="5" height="${BB - TOP}" fill="url(#rl-hatch)"/><rect class="sec-core" x="${CX1 - 5}" y="${TOP}" width="5" height="${BB - TOP}" fill="url(#rl-hatch)"/>`;   // core walls, hatched
-    for (let y = GND; y > TOP + 6; y -= FF) s += `<path class="lo st" d="M${CX1 + 4} ${y}L${CX1 + 30} ${y - FF / 2}L${CX1 + 4} ${y - FF}"/>`;   // the stair, a flight and a landing each floor
-    s += `<path class="lo st" d="M${CX0 + 5} ${TOP + 4}V${BB - 4}M${CX1 - 5} ${TOP + 4}V${BB - 4}"/>`;                           // the lift shaft, open
-    s += `<path class="ln" d="M${CX0} ${TOP}V${BB}M${CX1} ${TOP}V${BB}"/>`;                                                     // core walls
-    s += `<path class="ln thick shaft" d="M590 ${GND}H${B0}V${BB}H${B1}V${GND}H1010M${POD0} ${GND}V${GND - POD}H${SX0}V${TOP - 6}V${TOP}H770V${TOP - 26}H830V${TOP}H${SX1}V${TOP - 6}V${GND - POD}H${POD1}V${GND}"/>`;   // the cut outline
-    s += `<path class="ln" d="M${SX0} ${TOP - 6}V${TOP}M${SX1} ${TOP - 6}V${TOP}"/>`;                                           // the parapet
-    for (let x = 596; x < 1010; x += 10) if (x < B0 - 4 || x > B1 + 4) s += `<line class="lo gr" x1="${x}" x2="${x - 6}" y1="${GND}" y2="${GND + 7}"/>`;   // the ground, hatched
-    s += `</g>`;
+       detailed)", "add a white fill"; second review: "revise this tower drawing, it looks wrong"), then redrawn with its inside
+       for the final review (Ruijie, 10 Dec): towerSection above. The cards' leaders now end on the building's outline, clear
+       of what is drawn inside it. */
+    let s = towerSection(F('1 2'));
     DOCS.forEach(([x, y, a, b, k, ic], i) => {
-      const left = x < 800, ex = left ? x + CW : x, tx = left ? 760 : 840, ty = TY[i % 3];
+      const left = x < 800, ex = left ? x + CW : x, tx = left ? 728 : 872, ty = TY[i % 3];
       const icon = ic.startsWith('img:') ? `<image href="${ic.slice(4)}" x="${x + 16}" y="${y + 14}" width="112" height="112" preserveAspectRatio="xMidYMid meet"/>` : `<use href="#iso-${ic.slice(4)}" x="${x + 8}" y="${y + 6}" width="128" height="128"/>`;
       s += `<g${F(k)}><line class="ln s-sky dsh lead" x1="${ex}" y1="${y + CH / 2}" x2="${tx}" y2="${ty}"/><g class="pop"><path class="card" d="M${x + 10} ${y}h${CW - 34}l24 24v${CH - 34}a10 10 0 0 1-10 10h-${CW - 20}a10 10 0 0 1-10-10v-${CH - 20}a10 10 0 0 1 10-10z"/><path class="ln s-muted" d="M${x + CW - 24} ${y}v24h24"/><g class="pic">${icon}</g>${T(x + 146, y + 62, a, 't-b')}${T(x + 146, y + 96, b, 't-m')}</g></g>`;
     });
@@ -375,9 +504,11 @@
     if (window.B1) { window.B1.swap(svg); svg.$$('.pic').forEach(g => g.classList.add('b1', 'b1-cyan')); }
     const t = TL();
     if (!t) return {};
-    t.from(svg.$$('.sec-fill, .sec-core, .st, .gr, .sect > .ln:not(.thick)'), { autoAlpha: 0, duration: 0.4 }, 0.3);
-    t.from(svg.$$('.fl'), { autoAlpha: 0, duration: 0.2, stagger: 0.014 }, 0.2);
-    pen(t, svg.$('.shaft'), 0, 1.1);
+    t.from(svg.$$('.sec-fill, .gr'), { autoAlpha: 0, duration: 0.4 }, 0.3);
+    t.from(svg.$$('.fl'), { autoAlpha: 0, duration: 0.2, stagger: 0.006 }, 0.2);
+    t.from(svg.$$('.sec-cuts > :not(.fl)'), { autoAlpha: 0, duration: 0.4 }, 0.5);
+    pen(t, svg.$$('.prof'), 0, 1.1);
+    t.from(svg.$$('.sec-in, .site'), { autoAlpha: 0, duration: 0.7 }, 0.8);
     t.from(svg.$$('.pop'), { autoAlpha: 0, y: 18, stagger: 0.09 }, 0.7);
     t.from(svg.$$('.lead'), { autoAlpha: 0, stagger: 0.09, duration: 0.4 }, 0.9);
     return { intro: t };                                   // (the yellow dot's round went: the pen visits the cards instead, hands.js visit)
