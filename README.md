@@ -31,7 +31,7 @@ On an iPad (or any touch screen) there is no keyboard, so the board also answers
 | Path | What it holds |
 |---|---|
 | `index.html` | All pages. Each page is a `<section class="slide">`. Its script is in `aside.notes`, one sentence per step. |
-| `css/board.css` | Layout, type (Inter, with Jost for the Rossi quote) and the halftone backgrounds. `--bgk` sets how strong the backgrounds are. |
+| `css/board.css` | Layout, type (Libre Franklin, the open-source Franklin Gothic of the competition boards) and the halftone backgrounds. `--bgk` sets how strong the backgrounds are. |
 | `js/board.js` | Paging, steps, chapters, timer and present mode. |
 | `js/figures.js` | The animated drawings, one `FIGS.<name>` per figure. |
 | `js/hands.js` | The cut-out hands that point, tap and pull during the talk. |
