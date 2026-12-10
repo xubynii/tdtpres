@@ -397,7 +397,7 @@
     X.forEach((x, i) => {
       const [name, src, k, col] = TOOLS[i];
       s += `<g${F(k)}><g class="win"><rect class="card" x="${x}" y="${Y}" width="${W}" height="${H}" rx="14"/><g class="b1-${col}"><path class="tab" d="M${x} ${Y + BAR}V${Y + 14}a14 14 0 0 1 14-14h${W - 28}a14 14 0 0 1 14 14v${BAR - 14}z"/></g><circle class="dot tab-dot" cx="${x + 22}" cy="${Y + 22}" r="5"/><circle class="dot tab-dot" cx="${x + 40}" cy="${Y + 22}" r="5"/><circle class="dot tab-dot" cx="${x + 58}" cy="${Y + 22}" r="5"/>${T(x + 80, Y + 29, name, 't-m tab-t')}<g class="in"><image href="${src}" x="${x + 1}" y="${Y + BAR}" width="${W - 2}" height="${H - BAR - 1}" preserveAspectRatio="xMidYMin slice" clip-path="url(#rt-clip-${i})"/></g></g></g>`;   // data-focus on the wrapper, never on what GSAP fades
-      if (i < 3) { const gx = x + W + 40; s += `<g${F(5)}><g class="rt">${arrow([x + W + 8, Y + H / 2 + 18], [x + W + 72, Y + H / 2 + 18], { col: 'red', head: 10 })}${T(gx, Y + H / 2 - 16, i === 1 ? 'convert' : 're-enter', 't-s t-red rt-t', 'middle')}${T(gx, Y + H / 2 + 2, i === 1 ? 'coordinates' : 'by hand', 't-s t-red rt-t', 'middle')}</g></g>`; }
+      if (i < 3) { const gx = x + W + 40; s += `<g${F(5)}><g class="rt">${arrow([x + W + 8, Y + H / 2 + 18], [x + W + 72, Y + H / 2 + 18], { col: 'red', head: 15 })}${T(gx, Y + H / 2 - 16, i === 1 ? 'convert' : 're-enter', 't-s t-red rt-t', 'middle')}${T(gx, Y + H / 2 + 2, i === 1 ? 'coordinates' : 'by hand', 't-s t-red rt-t', 'middle')}</g></g>`; }
     });
     const svg = mount(host, 1600, 820, s, '0 150 1800 440');
     const t = TL();
@@ -803,6 +803,8 @@
     const PCOL = { Site: 'cyan', Form: 'coral', Program: 'yellow', Schematic: 'purple', Presentation: 'magenta' };
     const PDEF = { Site: 'step-site', Form: 'step-options', Program: 'step-floorplate', Schematic: 'step-studies', Presentation: 'step-submit' };
     const ICON = { 'Site limits': 'step-separation', 'VTC hard rules': 'check', 'Height policy': 'step-brief', 'Culture': 'step-cityhall', 'Climate': 'step-solar', 'Height': 'step-fsr', 'Skyline silhouette': 'step-views', 'Sun': 'step-solar', 'Wind': 'step-studies', 'Wind on terraces and roofs': 'step-studies', 'Use': 'step-fsr', 'Users': 'step-compare', 'Public benefits': 'step-cityhall', 'Landscape': 'step-site', 'Structures': 'step-freeze', 'Material': 'icon-documents', 'Core, lifts and stairs': 'step-floorplate', 'Energy': 'step-solar', 'Cost': 'icon-documents', 'Glazing and bird safety': 'step-views', 'Skyline view': 'step-views', 'Frame and capture': 'step-freeze', 'People': 'step-compare', 'Engagement and claims guard': 'check' };
+    /* 10 Dec, final review: every tile carries the Toolkit's own node icon for that tool (js/nodeart.js), in its phase colour */
+    const NA = window.NA || null;
     const wrap = str => { const out = [], ws = str.split(' '); let line = ''; for (const w of ws) { if ((line + ' ' + w).trim().length > 15 && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim(); } if (line) out.push(line); return out.slice(0, 2); };
     const X0 = 36, COLW = 302, GAPX = 6, TOP = 96, BOT = 758, TILE = 74, CELL = 98, ROW = 124;
     const used = { A: 0, B: 0, C: 0 }, pos = {}, route = { A: [], B: [], C: [] };
@@ -817,7 +819,7 @@
         pos[name] = [tx, ty];
         const foc = '1' + ['A', 'B', 'C'].map((k, j) => (by.includes(k) ? ' ' + (j + 2) : '')).join('');
         const lines = wrap(name);
-        tiles += `<g${F(foc)}><g class="pl" data-tool="${name}"><rect class="card tile${by ? ' on' : ''}" x="${tx}" y="${ty}" width="${TILE}" height="${TILE}" rx="14"/><g class="pic b1 b1-${col}"><use href="#b1-${ICON[name] || PDEF[phase]}" x="${tx + 7}" y="${ty + 7}" width="${TILE - 14}" height="${TILE - 14}"/></g>${by ? T(tx + TILE - 5, ty + 13, by, 't-by', 'end') : ''}${lines.map((l, j) => T(tx + TILE / 2, ty + TILE + 17 + j * 15, l, 't-s tl', 'middle')).join('')}</g></g>`;
+        tiles += `<g${F(foc)}><g class="pl" data-tool="${name}"><rect class="card tile${by ? ' on' : ''}" x="${tx}" y="${ty}" width="${TILE}" height="${TILE}" rx="14"/><g class="pic b1 b1-${col}"><use href="#${NA && NA.has(name) ? NA.id(name) : 'b1-' + (ICON[name] || PDEF[phase])}" x="${tx + 5}" y="${ty + 4}" width="${TILE - 10}" height="${TILE - 10}"/></g>${by ? T(tx + TILE - 5, ty + 13, by, 't-by', 'end') : ''}${lines.map((l, j) => T(tx + TILE / 2, ty + TILE + 17 + j * 15, l, 't-s tl', 'middle')).join('')}</g></g>`;
       });
     });
     let head = `<g${F(1)}><g class="hd">${T(X0 + 8, 62, total + ' tools', 't-h')}${T(X0 + 150, 62, 'in five phases', 't-m')}</g></g>`, cx = X0 + 5 * COLW + 4 * GAPX;

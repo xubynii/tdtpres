@@ -966,3 +966,53 @@ body.presenting .touchnav .tn-exit { display: grid; }
 #s16 .lplan { top: 10vh; width: min(29vw, 56vh); }
 #s16 .lplan .lname { position: absolute; left: 0; right: 0; bottom: calc(100% + 1.6vh); margin: 0; display: flex; align-items: baseline; gap: .5em; white-space: nowrap; font-weight: 600; font-size: clamp(1.3rem, 2.3vw, 2.6rem); line-height: 1.05; letter-spacing: -0.012em; color: var(--text); opacity: 0; visibility: hidden; }
 #s16 .lplan .lname b { font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- final review, 10 Dec 2026: one bolder line system for the diagrams ----------
+   Ruijie: "the arrows look too thin; make the lines bolder so they read" (three reference diagrams with black and red
+   flow arrows). Flow = solid with a full head · a way back or an exception = dashed · a link that only attaches = thin.
+   The colours are the kit's five, darkened for line work; the heads are the markers made by bold() in toolbench.js.
+   --bw is the flow weight in the drawing's own units: the wide strips and the hub are drawn smaller on the page. */
+.tb.b1 { --bw: 2.4; }
+.tb.b1.tdtLoop { --bw: 3; }
+.tb.b1.v2A, .tb.b1.v2B { --bw: 3.4; }
+.tb.b1 .v2-dedge, .tb.b1 .tdt-link, .tb.b1 .v2-main { stroke-width: calc(var(--bw) * 1px); stroke: #2a3239; stroke-linecap: butt; }
+.tb.b1 .v2-loop { stroke-width: calc(var(--bw) * .92px); stroke-dasharray: 9 7; stroke-linecap: butt; }
+.tb.b1 .bx-ink { stroke: #2a3239; } .tb.b1 .bx-coral { stroke: #C7533A; } .tb.b1 .bx-teal { stroke: #077E9B; }
+.tb.b1 .bx-purple { stroke: #5A36B5; } .tb.b1 .bx-magenta { stroke: #B03697; } .tb.b1 .bx-yellow { stroke: #BE9925; }
+.tb.b1.tdtWhy .good .v2-loop { stroke-dasharray: none; }
+.tb.b1 .tdt-spoke { stroke-width: 1.6; stroke: #BE9925; opacity: 1; }
+.tb.b1 .tdt-analysis-spoke, .tb.b1 .tdt-web { stroke-width: 1.3; stroke: #077E9B; }
+.tb.b1.tdtOpen .tdt-analysis-spoke { stroke: #BE9925; stroke-width: 1.8; stroke-dasharray: .1 7; stroke-linecap: round; }
+.tb.b1 .v2-ring { stroke-width: 2.2; stroke: #C7533A; }
+.tb.b1 .v2-track { stroke-width: 3.4; }
+.tb.b1 .v2-track.part { stroke-width: 1.8; stroke-dasharray: .1 7; stroke-linecap: round; }
+.tb.b1 .v2-end { stroke-width: 3.4; }
+.tb.b1 .v2-laneline { stroke-width: 1.8; }
+.tb.b1 .v2-node, .tb.b1 .v2-stop-part { stroke-width: 1.8; }
+.tb.b1 .v2-ground { stroke-width: 1.2; }
+.tb.b1 .v2-bracket, .tb.b1 .v2-never { stroke-width: 1.4; }
+.tb .bx-badge circle { fill: #2a3239; }
+.tb .bx-badge text { fill: #fff; font: 700 16px var(--sans); }
+/* the words follow the same order of importance: who (largest), what is handed over, the small print */
+.tb.v2D .v2-lab { font-size: 21px; font-weight: 700; }
+.tb.v2D .v2-elab { font-size: 16.5px; font-weight: 600; }
+.tb.b1.v2D .v2-dedge-g.by-coral .v2-elab { fill: #B84F38; }
+.tb.b1.v2D .v2-dedge-g.by-purple .v2-elab { fill: #5A36B5; }
+.tb.b1.v2D .v2-dedge-g.by-teal .v2-elab { fill: #077E9B; }
+.tb.b1.v2D .v2-dedge-g.by-ink .v2-elab, .tb.b1.v2D .v2-dedge-g.by-ink .v2-elab2 { fill: #2a3239; }
+.tb.tdtLoop .tdt-stage .v2-num { font-size: 24px; font-weight: 700; }
+.tb.tdtWhy .tdt-row > .v2-lab { font-size: 23px; font-weight: 700; }
+.tb.tdtWhy .v2-cap.acc { font-size: 17px; font-weight: 600; }
+.tb.b1.tdtWhy .tdt-row.good .v2-cap.acc { fill: #077E9B; }
+/* page 8 (Ruijie: "the text is too small to read"): the tools' names and where each one stops, at a size a room can read */
+.tb.v2B .v2-toolname { font-size: 22px; }
+.tb.v2B .v2-stoptx { font-size: 19px; font-weight: 600; }
+.tb.v2B .v2-num { font-size: 22px; font-weight: 700; }
+.tb.b1 .bx-orbit { fill: none; stroke: #077E9B; stroke-width: 2; stroke-dasharray: .1 8; stroke-linecap: round; }
+/* page 7: the seven places at a size a room can read */
+.tb.v2A .v2-lanet { font-size: 20px; } .tb.v2A .v2-lanek { font-size: 21px; }
+/* the same weight for the arrows of the pages drawn in figures.js: the hand-overs between the four tools (page 4)
+   and the three designs' lines through the tool library (page 23) */
+.dwg .rt .ln.thick { stroke-width: 2.6px; }
+.dwg .flow { stroke-width: 2.6px; }
+.tb .v2-logo-tile { fill: #fff; stroke: #d5dae0; stroke-width: 1.2; }

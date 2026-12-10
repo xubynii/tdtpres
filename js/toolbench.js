@@ -21,6 +21,7 @@
     svg.$ = s => svg.querySelector(s);
     svg.$$ = s => [...svg.querySelectorAll(s)];
     board1(svg, name, host);
+    bold(svg, name);
     /* fifth review, "this diagram should fill up the space": the loop's viewBox is cropped to the drawing itself (after
        its icons are swapped in), so it fills the box board.css gives it; if it is not laid out yet, try again next frame */
     if (name === 'tdtLoop') {
@@ -67,6 +68,70 @@
     if (name === 'tdtWhy') svg.$$('.tdt-node').forEach(g => { const c = g.querySelector('.v2-cbg'); col(g, (c && byRole(c)) || 'ink'); });
     if (name === 'tdtOpen') { const K = { copy: 'cyan', machine: 'cyan', teach: 'purple', contribute: 'magenta' }; svg.$$('.tdt-stage').forEach(g => col(g, K[g.dataset.key] || 'coral')); col(svg.$('use[href$="-library"]:not(.tdt-stage use)'), 'yellow'); }
     svg.$$('.b1-ic').forEach(u => { if (!u.closest('[class*="b1-"]:not(.b1-ic):not(.b1-plate)') && !u.classList.toString().match(/b1-(coral|cyan|yellow|purple|magenta|ink)/)) col(u, 'ink'); });
+  }
+  /* Final review, 10 Dec 2026 (Ruijie: "the arrows look too thin; make the lines bolder so they read", with three
+     reference diagrams): one line system for all six diagrams. A flow arrow is solid with a full head; a way back or an
+     exception is dashed; a link that only attaches a thing is thin (weights in board.css). The heads are sized in user
+     units, so they keep their size when a line is lit, and come in the kit's colours darkened for line work, so a line
+     can say whose hand-off it is. */
+  const LINE = { ink: '#2a3239', coral: '#C7533A', teal: '#077E9B', purple: '#5A36B5', magenta: '#B03697', yellow: '#BE9925' };
+  const HEAD = { v2A: 1.45, v2B: 1.45, tdtLoop: 1.25 };   // the wide strips and the hub are drawn smaller on the page
+  function bold(svg, name) {
+    const k = HEAD[name] || 1, w = 13 * k, h = 11 * k;
+    svg.insertAdjacentHTML('afterbegin', '<defs>' + Object.keys(LINE).map(c =>
+      `<marker id="${name}-bx-${c}" viewBox="0 0 13 11" refX="9.6" refY="5.5" markerWidth="${w}" markerHeight="${h}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L13 5.5L0 11L2.6 5.5Z" fill="${LINE[c]}"/></marker>`).join('') + '</defs>');
+    const arrow = (el, c) => {
+      if (!el) return;
+      Object.keys(LINE).forEach(x => el.classList.toggle('bx-' + x, x === c));
+      el.classList.add('bx');
+      ['marker-end', 'marker-start'].forEach(a => { if (el.getAttribute(a)) el.setAttribute(a, `url(#${name}-bx-${c})`); });
+    };
+    svg.$$('.v2-dedge, .tdt-link, .v2-main').forEach(p => arrow(p, 'ink'));
+    svg.$$('.v2-loop').forEach(p => arrow(p, 'coral'));
+    if (name === 'v2D') {   // a hand-off takes the colour of who hands it over; its words take the same colour
+      const WHO = { rules: 'coral', ask: 'coral', request: 'purple', back: 'ink', run: 'ink', results: 'teal', report: 'ink' };
+      Object.keys(WHO).forEach(e => {
+        const g = svg.$(`.v2-dedge-g[data-k="e:${e}"]`);
+        if (!g) return;
+        arrow(g.querySelector('.v2-dedge, .v2-loop'), WHO[e]);
+        g.classList.add('by-' + WHO[e]);
+      });
+      /* at the larger type two captions ran into their neighbours: the report's words move under the flat of its curve,
+         clear of the line down to the seven decisions; "Results, recomputed" ends before "Tools compute" begins */
+      const put = (sel, at) => svg.$$(sel).forEach(el => Object.keys(at).forEach(a => el.setAttribute(a, at[a])));
+      put('.v2-dedge-g[data-k="e:report"] .v2-elab', { x: 600, y: 536 });
+      put('.v2-dedge-g[data-k="e:report"] .v2-elab2', { x: 600, y: 554 });
+      put('.v2-dedge-g[data-k="e:results"] .v2-elab', { x: 986, y: 536, 'text-anchor': 'end' });
+      put('.v2-dnode[data-k="n:tool"] .v2-lab', { x: 1090 });
+    }
+    if (name === 'tdtLoop') {
+      arrow(svg.$('.v2-loop[data-connect="output"]'), 'magenta');   // what comes out is magenta
+      /* three levels, read from the centre out: the model, the analysis nodes on one dotted orbit round it ("the analysis
+         nodes orbit the model", the page's own source line), the stages on the outer ring. The ten short spokes that
+         crossed the hub's words are replaced by that orbit. */
+      const hub = svg.$('circle.v2-hub'), first = svg.$('.tdt-analysis circle'), old = svg.$$('.tdt-analysis-spoke');
+      if (hub && first && old.length) {
+        const cx = +hub.getAttribute('cx'), cy = +hub.getAttribute('cy');
+        const o = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        o.setAttribute('class', 'tdt-analysis-spoke bx-orbit');
+        o.setAttribute('cx', cx); o.setAttribute('cy', cy);
+        o.setAttribute('r', Math.hypot(+first.getAttribute('cx') - cx, +first.getAttribute('cy') - cy).toFixed(1));
+        old[0].parentNode.insertBefore(o, old[0]);
+        old.forEach(q => q.remove());
+      }
+    }
+    if (name === 'tdtWhy') {   // the short loop is the good one: teal and solid, against the red dashed "start over"
+      const good = svg.$('.tdt-row[data-row="loop"]');
+      if (good) { good.classList.add('good'); arrow(good.querySelector('.v2-loop'), 'teal'); }
+    }
+    if (name === 'tdtOpen') {   // the four steps are numbered in the order the loop runs
+      ['copy', 'machine', 'teach', 'contribute'].forEach((key, i) => {
+        const g = svg.$(`.tdt-stage[data-key="${key}"]`), c = g && g.querySelector('circle.v2-cbg');
+        if (!c) return;
+        const cx = +c.getAttribute('cx'), cy = +c.getAttribute('cy'), x = cx + (cx < 620 ? -45 : 45), y = cy - 38;
+        g.insertAdjacentHTML('beforeend', `<g class="bx-badge"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y + 5.6}" text-anchor="middle">${i + 1}</text></g>`);
+      });
+    }
   }
   /** One flat list of elements from an element, an array, a NodeList, or a mix. */
   const list = els => [].concat(...[].concat(els).map(e => (e && e.length !== undefined && !e.nodeType ? [...e] : [e]))).filter(Boolean);
@@ -171,6 +236,21 @@
     svg.$$('.v2-tool').forEach(row => {
       const files = LOGOS[row.dataset.t], name = row.querySelector('.v2-toolname');
       if (!files || !name) return;
+      /* 10 Dec, final review (Ruijie: "replace the left column's icons with the ones our real tools use"): our four
+         prototypes have no mark of their own, so each takes the Toolkit's node icon for the work it grew into
+         (js/nodeart.js, the "@" names); the vendors keep their own marks */
+      const na = window.NA && window.NA.has('@' + row.dataset.t) ? window.NA.id('@' + row.dataset.t) : null;
+      if (na) {
+        /* on a white tile, as the Toolkit shows its nodes: the pale plate of the icon would be lost on the page */
+        const SVGNS = 'http://www.w3.org/2000/svg', TS = 42, IS = 44, x0 = 20, y0 = +name.getAttribute('y') - 8 - TS / 2;
+        const tile = document.createElementNS(SVGNS, 'rect'), u = document.createElementNS(SVGNS, 'use');
+        tile.setAttribute('class', 'v2-logo-tile'); tile.setAttribute('x', String(x0)); tile.setAttribute('y', String(y0)); tile.setAttribute('width', String(TS)); tile.setAttribute('height', String(TS)); tile.setAttribute('rx', '10');
+        u.setAttribute('href', '#' + na); u.setAttribute('class', 'v2-logo na');
+        u.setAttribute('x', String(x0 + (TS - IS) / 2)); u.setAttribute('y', String(y0 + (TS - IS) / 2 - 1.5)); u.setAttribute('width', String(IS)); u.setAttribute('height', String(IS));
+        row.insertBefore(tile, name); row.insertBefore(u, name);
+        name.setAttribute('x', String(x0 + TS + 10));
+        return;
+      }
       const y = +name.getAttribute('y') - 24, S = 30;
       files.forEach((f, i) => {
         const im = document.createElementNS('http://www.w3.org/2000/svg', 'image');
@@ -244,7 +324,7 @@
     const stage = k => svg.$(`.tdt-stage[data-key="${k}"]`);
     focus([stage('concept'), stage('form'), stage('program')], '1');   // sentence 1: enter at the stage that matches your work
     focus([stage('form')], '1 2');
-    focus(svg.$$('.tdt-analysis, .tdt-link'), '2');               // sentence 2: a check sends you back round
+    focus(svg.$$('.tdt-analysis, .tdt-link, .bx-orbit'), '2');    // sentence 2: a check sends you back round
     const t = TL();
     if (!t) return {};
     /* Sinnie, 4 Dec review: "start in the middle, then move here (01 Concept), go around, and then show the nodes one by one" */
