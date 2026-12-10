@@ -929,7 +929,7 @@
     const TH = window.THREE, data = window.TDT_MODELS && window.TDT_MODELS[host.dataset.model];
     if (!TH || !data) return {};
     let r;
-    try { r = new TH.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return {}; }
+    try { r = new TH.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return {}; }
     const b64 = s => { const t = atob(s), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return u.buffer; };
     const q = new Int16Array(b64(data.v)), pos = new Float32Array(q.length);
     for (let i = 0; i < q.length; i++) pos[i] = q[i] * data.s;
@@ -941,14 +941,15 @@
     const scene = new TH.Scene(), turn = new TH.Group();
     turn.add(new TH.Mesh(solid, new TH.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
     /* (10 Dec, eleventh review, page 16: "make the lineweight light grey, only outline is a darker thicker color":
-       the inside edges light grey, as on the 53 towers, and the dark outline about 2.5 times as thick, pushed out along
-       smoothed normals so its corners stay closed) */
-    turn.add(new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0xa9aeb5 })));
-    /* a dark outline round the silhouette: the back faces, pushed out a little along their normals */
-    const hull = g.clone(); hull.computeVertexNormals();
-    const hp = hull.attributes.position, hn = hull.attributes.normal, OUT = (bb.max.y - bb.min.y) * 0.009;
-    for (let i = 0; i < hp.count; i++) hp.setXYZ(i, hp.getX(i) + hn.getX(i) * OUT, hp.getY(i) + hn.getY(i) * OUT, hp.getZ(i) + hn.getZ(i) * OUT);
-    turn.add(new TH.Mesh(hull, new TH.MeshBasicMaterial({ color: 0x2b3036, side: TH.BackSide })));
+       the inside edges light grey, as on the 53 towers; the outline below) */
+    const edges = new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0xa9aeb5 }));
+    turn.add(edges);
+    /* (10 Dec, twelfth review, page 16: "revise lineweight on this side. the outline doesn't seem to be working properly":
+       the pushed-out back faces gave an outline thick on some edges, missing on others and showing through the gaps
+       between floors. The outline is now drawn on screen instead: the tower's silhouette in dark, stamped round a ring
+       OUTLINE css px wide, with the white model and its light edges drawn over it, so it is the same weight all round
+       and only on the outside, as on the 53 towers of page 15.) */
+    const OUTLINE = 2.5, silMat = new TH.MeshBasicMaterial({ color: 0x2b3036 });
     scene.add(turn, new TH.AmbientLight(0xffffff, 0.7));
     const d = new TH.DirectionalLight(0xffffff, 0.45); d.position.set(-1, 2, 1.5); scene.add(d);
     const d2 = new TH.DirectionalLight(0xffffff, 0.18); d2.position.set(1.5, 0.5, -1); scene.add(d2);
@@ -959,10 +960,22 @@
     // the turning model fits a box rad wide each side and H plus the tilted footprint tall
     const halfW = rad * 1.04, halfH = (H * Math.cos(EL) + 2 * rad * Math.sin(EL)) / 2 * 1.04, midY = H / 2;
     r.setClearColor(0x000000, 0); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    const cv = r.domElement; cv.className = 'spin3d-cv'; cv.setAttribute('aria-hidden', 'true');
+    const gl = r.domElement, cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+    cv.className = 'spin3d-cv'; cv.setAttribute('aria-hidden', 'true');
     host.appendChild(cv); host.classList.add('live');
     const start = (+host.dataset.start || 0) * Math.PI / 180, st = { a: start };
-    const draw = () => { turn.rotation.y = st.a; r.render(scene, cam); };
+    const RING = [...Array(24)].map((_, i) => [Math.cos(i * Math.PI / 12), Math.sin(i * Math.PI / 12)]);
+    const draw = () => {
+      turn.rotation.y = st.a;
+      const W = gl.width, Hp = gl.height; if (!W || !Hp) return;
+      if (cv.width !== W || cv.height !== Hp) { cv.width = W; cv.height = Hp; }
+      ctx.clearRect(0, 0, W, Hp);
+      edges.visible = false; scene.overrideMaterial = silMat; r.render(scene, cam);       // the silhouette, dark
+      const R = OUTLINE * r.getPixelRatio();
+      for (const f of [1, 0.5]) for (const [x, y] of RING) ctx.drawImage(gl, x * R * f, y * R * f);
+      edges.visible = true; scene.overrideMaterial = null; r.render(scene, cam);           // the model over it
+      ctx.drawImage(gl, 0, 0);
+    };
     const fit = () => {
       const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
       r.setSize(w, h, false);
