@@ -942,14 +942,15 @@
     turn.add(new TH.Mesh(solid, new TH.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
     /* (10 Dec, eleventh review, page 16: "make the lineweight light grey, only outline is a darker thicker color":
        the inside edges light grey, as on the 53 towers; the outline below) */
-    const edges = new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0xa9aeb5 }));
+    const edges = new TH.LineSegments(new TH.EdgesGeometry(g, 25), new TH.LineBasicMaterial({ color: 0xcdd1d6 }));   // thirteenth review: "lighten ... the interior lineweight" (was 0xa9aeb5; WebGL lines are 1 px, so lighter means paler)
     turn.add(edges);
     /* (10 Dec, twelfth review, page 16: "revise lineweight on this side. the outline doesn't seem to be working properly":
        the pushed-out back faces gave an outline thick on some edges, missing on others and showing through the gaps
        between floors. The outline is now drawn on screen instead: the tower's silhouette in dark, stamped round a ring
        OUTLINE css px wide, with the white model and its light edges drawn over it, so it is the same weight all round
        and only on the outside, as on the 53 towers of page 15.) */
-    const OUTLINE = 2.5, silMat = new TH.MeshBasicMaterial({ color: 0x2b3036 });
+    /* thirteenth review, "lighten the outline lineweight": 2.5 px near-black → 1.5 px dark grey */
+    const OUTLINE = 1.5, silMat = new TH.MeshBasicMaterial({ color: 0x555b63 });
     scene.add(turn, new TH.AmbientLight(0xffffff, 0.7));
     const d = new TH.DirectionalLight(0xffffff, 0.45); d.position.set(-1, 2, 1.5); scene.add(d);
     const d2 = new TH.DirectionalLight(0xffffff, 0.18); d2.position.set(1.5, 0.5, -1); scene.add(d2);
