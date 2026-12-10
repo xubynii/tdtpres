@@ -16,7 +16,9 @@ for n, im in ims.items():
     c = im.crop((b[0] - 4, top, b[2] + 4, bot))
     # a silhouette line: faces turned away from the light had no edge on the outside, so towers looked cut off
     m = c.getchannel('A').point(lambda a: 255 if a > 8 else 0)
-    ring = Image.new('RGBA', c.size, (43, 48, 54, 0)); ring.putalpha(m.filter(ImageFilter.MaxFilter(3)))
+    # ninth review: Designs A, B and C lose their letter and get a thicker outline instead
+    thick = n in ('tower-T4-01', 'tower-T2-01', 'tower-T3-01')
+    ring = Image.new('RGBA', c.size, (43, 48, 54, 0)); ring.putalpha(m.filter(ImageFilter.MaxFilter(9 if thick else 3)))
     ring.alpha_composite(c); c = ring
     c = c.resize((c.width // 2, c.height // 2), Image.LANCZOS)
     c.save(os.path.join(out, n + '.png'), optimize=True)

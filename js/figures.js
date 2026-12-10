@@ -822,7 +822,7 @@
     };
     const flows = DESIGNS.map(([k]) => flowPath(k)).join('');
     const cursor = `<g class="cursor"><path d="M0 0L0 19.5L5.2 15.2L8.6 23L11.6 21.7L8.3 14L14.5 14Z"/></g>`;
-    const s = `<defs><linearGradient id="lib-wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7d6"/><stop offset=".55" stop-color="#f3f0ff"/><stop offset="1" stop-color="#dcecfb"/></linearGradient></defs><rect class="wash" x="${X0 - 16}" y="${TOP - 16}" width="${5 * COLW + 4 * GAPX + 32}" height="${BOT - TOP + 32}" rx="26" fill="url(#lib-wash)"/>${head}${panels}<g class="flows">${flows}</g>${tiles}${cursor}`;
+    const s = `<defs><linearGradient id="lib-wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5efea"/><stop offset=".55" stop-color="#f3f2f6"/><stop offset="1" stop-color="#eaeff3"/></linearGradient></defs><rect class="wash" x="${X0 - 16}" y="${TOP - 16}" width="${5 * COLW + 4 * GAPX + 32}" height="${BOT - TOP + 32}" rx="26" fill="url(#lib-wash)"/>${head}${panels}<g class="flows">${flows}</g>${tiles}${cursor}`;
     const svg = mount(host, 1600, 780, s);
     const t = TL();
     if (!t) return {};
