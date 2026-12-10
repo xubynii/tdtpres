@@ -1027,4 +1027,6 @@ body.presenting .touchnav .tn-exit { display: grid; }
 #s01 .dwg .vs { stroke-opacity: .42; stroke-width: .45px; }
 #s01 .dwg .low.far { opacity: .34; }
 #s01 .dwg .low .vs-t { fill-opacity: .8; }
-#s01 .dwg .it { filter: drop-shadow(0 0 .45px #17242c) drop-shadow(0 0 .45px #17242c) contrast(1.06); }
+/* (10 Dec, morning, Ruijie: "the towers' outline a little thinner: if it is 2 pt make it 1 pt": the extra profile shadow that
+   doubled the outline is gone; what is left is the outline drawn in the cut-outs themselves, about half as heavy on screen) */
+#s01 .dwg .it { filter: contrast(1.06); }
