@@ -46,7 +46,8 @@
       const at = typeof pos === 'number' ? pos + i * stagger : i ? `<${stagger}` : pos;
       t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
       const head = el.nextElementSibling && el.nextElementSibling.matches && el.nextElementSibling.matches('.ah') ? el.nextElementSibling : null;
-      if (head && typeof at === 'number') { t.set(head, { autoAlpha: 0 }, at); t.to(head, { autoAlpha: 1, duration: 0.12 }, at + dur); }
+      /* eighth review: hidden from the start (and again on every replay), shown when its line is done ('>' = the line's end) */
+      if (head) t.fromTo(head, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: true }, '>');
     });
   }
   /** Every arrow inside root: its line drawn on, its head after. */
@@ -979,10 +980,11 @@
       fly.src = pl[k].src;
       G.killTweensOf([fly, ...pv]);
       G.set(fly, { left: a.left, top: a.top, width: a.width, autoAlpha: 1 });
-      G.to(pv.filter((_, j) => j !== k), { autoAlpha: 0, duration: 0.2, delay: 0.45 });
-      G.to(fly, { left: b.left + b.width * 0.02, top: b.top + b.height * 0.3, width: b.width * 0.96, duration: 0.55, ease: 'steps(6)' });
-      G.to(fly, { autoAlpha: 0, duration: 0.25, delay: 0.5 });
-      G.fromTo(pv[k], { autoAlpha: 0, scale: 0.55, rotation: -45, scaleY: 0.45 }, { autoAlpha: 1, scale: 1, rotation: 0, scaleY: 1, duration: 0.5, delay: 0.45, ease: 'steps(5)' });
+      const V = 0.5;                                              // eighth review: twice as fast, like the stack itself
+      G.to(pv.filter((_, j) => j !== k), { autoAlpha: 0, duration: 0.2 * V, delay: 0.45 * V });
+      G.to(fly, { left: b.left + b.width * 0.02, top: b.top + b.height * 0.3, width: b.width * 0.96, duration: 0.55 * V, ease: 'steps(6)' });
+      G.to(fly, { autoAlpha: 0, duration: 0.25 * V, delay: 0.5 * V });
+      G.fromTo(pv[k], { autoAlpha: 0, scale: 0.55, rotation: -45, scaleY: 0.45 }, { autoAlpha: 1, scale: 1, rotation: 0, scaleY: 1, duration: 0.5 * V, delay: 0.45 * V, ease: 'steps(5)' });
     };
     const reset = () => { if (!G) return; G.set(box, { '--pitch': `${TIGHT}vh` }); G.set(pl, { x: 0, opacity: 1 }); G.set(lg, { autoAlpha: 0 }); if (fly) G.set(fly, { autoAlpha: 0 }); G.set(pv, { autoAlpha: 0 }); };
     const t = TL();
@@ -1005,7 +1007,21 @@
     loop.to(pl, { x: 0, duration: 0.4, ease: 'steps(4)' }, 2.4 + N * HOLD);
     loop.to(lg, { autoAlpha: 0, duration: 0.3 }, 2.4 + N * HOLD);
     if (pv.length) { loop.to(pv, { autoAlpha: 0, duration: 0.3 }, 2.4 + N * HOLD); t.set(pv, { autoAlpha: 0 }, 0); }
+    t.timeScale(2); loop.timeScale(2);                            // 9 Dec, eighth review, s16: "make this animation 2x faster"
     return { intro: t, loop, reset };
+  };
+
+  /* ------------------------------------------------------------------ s18 the 53 towers, each on its own (eighth review) */
+  FIGS.towers53 = host => {
+    const rows = [...host.querySelectorAll('.trow')];
+    if (!rows.length) return {};
+    const t = TL();
+    if (!t) return {};
+    rows.forEach((r, i) => {
+      t.from(r.querySelectorAll('.tw'), { y: '2vh', autoAlpha: 0, duration: 0.4, stagger: 0.012, ease: 'power3.out' }, 0.1 + i * 0.22);
+      t.from(r.querySelectorAll('figcaption'), { autoAlpha: 0, duration: 0.3 }, 0.4 + i * 0.22);
+    });
+    return { intro: t };
   };
 
   /* ------------------------------------------------------------------ four points of view: the bubbles take their turn */

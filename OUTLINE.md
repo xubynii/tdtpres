@@ -39,7 +39,7 @@ Live board: https://xubynii.github.io/tdtpres/
 
 | # | Page | Speaker | Time | Gist |
 |---|---|---|---|---|
-| 15 | How the design options developed | Sinnie | 0:20 | 53 model iterations sorted into five form types; A, B and C each come from one type |
+| 15 | How the design options developed | Sinnie | 0:20 | 53 model iterations, each tower drawn on its own, sorted into five form types; A, B and C marked in their types |
 | 16 | Three towers, three design priorities | Ruijie | 0:35 | The three printed models turning; Vancouver Commons (views and green space), The City’s Cairn (sun and wind), Build From What Remains (keeping The Bay) |
 | 17 | Different design questions, different tools | Ruijie | 0:25 | One library of 41 tools; each design's route drawn in its own colour |
 
@@ -47,7 +47,7 @@ Live board: https://xubynii.github.io/tdtpres/
 
 | # | Page | Speaker | Time | Gist |
 |---|---|---|---|---|
-| 18 | Vancouver data already in the toolkit | Sinnie | 0:35 | 11 City of Vancouver data layers, exploded and lit one by one; the checks they feed on Vancouver Commons (height passes, sun and shadow flagged at 43% shaded) |
+| 18 | Vancouver data already in the toolkit | Sinnie | 0:35 | 11 City of Vancouver data layers, exploded and lit one by one; each lit layer flies out and opens as a flat plan on the right |
 | 19 | Demo · Setting up the workflow | Ruijie | 0:35 | Enter the platform: shared model, tools as nodes; pick and arrange tools; six steps ahead |
 | 20 | Demo · Choosing a starting model | Ruijie | 0:35 | Rhino import or live link; empty site, typology or case study; fits existing practice |
 | 21 | Demo · Adding a tool for a specific question | Ruijie | 0:40 | Add the economic evaluation node; results read against the shared model; tools develop independently |

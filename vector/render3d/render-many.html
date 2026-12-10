@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head>
+<body>
+<!-- s18, eighth review: every tower of the 53 drawn alone, same camera (az 225, el 30, like the plates), same scale,
+     same baseline. window.renderAll(names, W, H, s, hmax) -> [{name, url}] -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const base = '../../models/';
+function load(url) { return new Promise((res, rej) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'arraybuffer'; x.onload = () => res(x.response); x.onerror = rej; x.send(); }); }
+window.renderAll = async (names, W, H, s, hmax, az = 225, el = 30, thr = 25) => {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0x000000, 0);
+  const out = [];
+  for (const name of names) {
+    const buf = await load(base + name + '.bin');
+    const [nv, nt] = new Uint32Array(buf, 0, 2);
+    const pos = new Float32Array(buf, 8, nv * 3), idx = new Uint32Array(buf, 8 + nv * 12, nt * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos.slice(), 3)); g.setIndex(new THREE.BufferAttribute(idx.slice(), 1));
+    g.rotateX(-Math.PI / 2);
+    g.computeBoundingBox();
+    const bb = g.boundingBox, c = new THREE.Vector3(); bb.getCenter(c);
+    g.translate(-c.x, -bb.min.y, -c.z);
+    const scene = new THREE.Scene();
+    const ng = g.toNonIndexed(); ng.computeVertexNormals();
+    scene.add(new THREE.Mesh(ng, new THREE.MeshLambertMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })));
+    scene.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, thr), new THREE.LineBasicMaterial({ color: 0x2b3036 })));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const d = new THREE.DirectionalLight(0xffffff, 0.32); d.position.set(-1, 2, 1.5); scene.add(d);
+    const d2 = new THREE.DirectionalLight(0xffffff, 0.18); d2.position.set(1.5, 0.5, -1); scene.add(d2);
+    const R = 2000;
+    const cam = new THREE.OrthographicCamera(-W * s / 2, W * s / 2, H * s / 2, -H * s / 2, -R * 4, R * 4);
+    const a = az * Math.PI / 180, e = el * Math.PI / 180;
+    cam.position.set(Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)).multiplyScalar(R).add(new THREE.Vector3(0, hmax / 2, 0));
+    cam.lookAt(0, hmax / 2, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    r.render(scene, cam);
+    out.push({ name, url: r.domElement.toDataURL('image/png') });
+    g.dispose(); ng.dispose();
+  }
+  return out;
+};
+document.title = 'ready';
+</script>
+</body></html>

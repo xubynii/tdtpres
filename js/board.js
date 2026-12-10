@@ -22,7 +22,7 @@
      "Pain point" label: "add a title for each slide like this") ---------- */
   const EYEBROW = { 'The question': 'The question', 'Pain points and background research': 'Pain point', 'The proposal': 'Our proposal', 'The toolkit now and demo': 'The toolkit now', 'Three tower designs': 'Three tower designs', 'Reflection': 'Reflection', 'Next': 'Next' };
   for (const s of slides) {
-    const label = EYEBROW[s.dataset.chapter];
+    const label = s.dataset.eyebrow !== undefined ? s.dataset.eyebrow : EYEBROW[s.dataset.chapter];   // data-eyebrow="": none (eighth review, s01b)
     if (!label || s.classList.contains('title') || s.classList.contains('refs-slide') || $('.eyebrow', s)) continue;
     const msg = $('.foot .msg', s);
     if (msg) { const b = document.createElement('b'); b.className = 'eyebrow'; b.textContent = label; msg.prepend(b); }

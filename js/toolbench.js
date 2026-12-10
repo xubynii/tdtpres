@@ -85,15 +85,23 @@
   /** Draw lines on, as if by a pen. */
   /* (Sinnie, 4 Dec review, page 13: "arrow heads should show up after the full line shows up, revise for all slides":
      a line's marker heads are taken off while it draws and put back when the line is complete) */
+  /* (9 Dec, eighth review, page 11: "the arrow heads should appear after the corresponding arrow lines appear", all
+     pages: the heads were taken off only when a line's turn came, so they showed early, and again on every replay.
+     Now the heads are off from the start and come back with a tween of their own at the line's end, which GSAP
+     also undoes when the page is played again.) */
   function pen(t, els, pos, dur = 0.6, stagger = 0) {
     list(els).forEach((el, i) => {
       const len = el.getTotalLength ? el.getTotalLength() : 0;
       if (!len) return;
-      const at = pos + i * stagger, me = el.getAttribute('marker-end'), ms = el.getAttribute('marker-start');
+      const at = pos + i * stagger;
+      if (el.dataset.me === undefined) { el.dataset.me = el.getAttribute('marker-end') || ''; el.dataset.ms = el.getAttribute('marker-start') || ''; }
+      const me = el.dataset.me, ms = el.dataset.ms;
       t.fromTo(el, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }, at);
       if (me || ms) {
-        t.call(() => { if (me) el.setAttribute('marker-end', 'none'); if (ms) el.setAttribute('marker-start', 'none'); }, null, at);
-        t.call(() => { if (me) el.setAttribute('marker-end', me); if (ms) el.setAttribute('marker-start', ms); }, null, at + dur);
+        const off = {}, on = {};
+        if (me) { off['marker-end'] = 'none'; on['marker-end'] = me; }
+        if (ms) { off['marker-start'] = 'none'; on['marker-start'] = ms; }
+        t.fromTo(el, { attr: off }, { attr: on, duration: 0.01, immediateRender: true }, at + dur);
       }
     });
   }
@@ -114,7 +122,8 @@
     if (!t) return {};
     pen(t, svg.$('.v2-main'), 0, 1.1);
     pop(t, svg.$$('.v2-step'), 0.2, { transformOrigin: '50% 100%', scale: 0.8 });
-    fade(t, svg.$$('.v2-cap, .v2-loop, .v2-bracket, .v2-ground'), 1.1);
+    fade(t, svg.$$('.v2-cap, .v2-bracket, .v2-ground'), 1.1);
+    pen(t, svg.$$('.v2-loop'), 1.1, 0.5, 0.12);
     svg.$$('.v2-lane').forEach((l, n) => {
       const at = 1.3 + n * 0.14;
       t.from(l, { autoAlpha: 0, x: -16, duration: 0.4 }, at);
@@ -175,6 +184,21 @@
     focus([node('ai'), edge('ask'), edge('request'), edge('back'), svg.$('.v2-nogo-g')], '2');   // sentence 2: the AI drafts the explanation
     focus([node('you'), edge('report')], '3');                     // sentence 3: the designer decides
     focus(svg.$$('.v2-gate'), '3');
+    /* 9 Dec, eighth review: "space this out properly": the legend had fixed x positions, so at the board's type size each
+       caption ran into the next dot; now each dot follows its caption's measured width, and the row ends at the right edge */
+    const key = svg.$('circle.v2-cbg.you'), lg = key && key.parentNode;
+    const spaceKey = () => {
+      if (!lg || lg.tagName.toLowerCase() !== 'g') return;
+      let x = 0;
+      [...lg.children].forEach(el => {
+        if (el.tagName.toLowerCase() === 'circle') { el.setAttribute('cx', x + 6); x += 22; }
+        else { el.setAttribute('x', x); const w = el.getComputedTextLength ? el.getComputedTextLength() : 0; x += (w || el.textContent.length * 9) + 34; }
+      });
+      const vb = svg.viewBox && svg.viewBox.baseVal, right = vb && vb.width ? vb.x + vb.width - 10 : 1180;
+      lg.setAttribute('transform', `translate(${Math.min(812, right - (x - 34))} 738)`);
+    };
+    spaceKey();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(spaceKey);
     const t = TL();
     if (!t) return {};
     pop(t, [node('you'), node('ai'), node('code'), node('tool')], 0, { stagger: 0.18, ease: 'back.out(1.5)' });
@@ -209,7 +233,8 @@
     fade(t, svg.$$('.tdt-analysis-spoke'), at);
     pop(t, svg.$$('.tdt-analysis'), at + 0.1, { stagger: 0.18, scale: 0.5 });
     at += 0.1 + 0.18 * 10;
-    fade(t, svg.$$('.v2-loop, .v2-cap.acc'), at);
+    pen(t, svg.$$('.v2-loop'), at, 0.5);
+    fade(t, svg.$$('.v2-cap.acc'), at);
     pop(t, svg.$('.tdt-output'), at + 0.1, { scale: 0.8 });
     fade(t, svg.$$('svg > text:not(.v2-hubt):not(.tdt-inhub)'), at + 0.2);   // the hub's words already fade in with the hub (a second from-tween kept them hidden)
     const loop = LOOP({ repeatDelay: 1.2 });
@@ -241,9 +266,11 @@
       fade(t, row.querySelectorAll('.tdt-rowbox'), at);
       pop(t, row.querySelectorAll('.tdt-node'), at + 0.1, { stagger: 0.12, scale: 0.8, transformOrigin: '50% 50%' });
       row.querySelectorAll('.tdt-link').forEach((l, i) => pen(t, l, at + 0.3 + i * 0.1, 0.5));
-      fade(t, row.querySelectorAll('.v2-loop, .v2-cap, .v2-lab:not(.tdt-node .v2-lab)'), at + 0.8);
+      pen(t, row.querySelectorAll('.v2-loop'), at + 0.8, 0.5);
+      fade(t, row.querySelectorAll('.v2-cap, .v2-lab:not(.tdt-node .v2-lab)'), at + 0.8);
     });
-    fade(t, svg.$$('svg > text, svg > .v2-loop, svg > .v2-cap, svg > .v2-lab'), 1.6);
+    pen(t, svg.$$('svg > .v2-loop'), 1.6, 0.5);
+    fade(t, svg.$$('svg > text, svg > .v2-cap, svg > .v2-lab'), 1.6);
     return { intro: t };
   };
 
@@ -260,8 +287,13 @@
     fade(t, svg.$$('.v2-hub, .v2-hubt, .tdt-inhub'), 0, { scale: 0.6, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(1.4)' });
     fade(t, svg.$$('.tdt-analysis-spoke'), 0.4);
     pop(t, ['copy', 'machine', 'teach', 'contribute'].map(st), 0.6, { stagger: 0.2, scale: 0.85 });
-    svg.$$('.tdt-link').forEach((l, i) => pen(t, l, 1.2 + i * 0.2, 0.7));
-    fade(t, svg.$$('svg > text:not(.v2-hubt):not(.tdt-inhub)'), 2.2);
+    /* (eighth review, page 13, "fix arrow animation": the four links drew at once; now they go round the loop in turn,
+       copy, run, teach, contribute, each head after its line) */
+    const LINKS = ['copy machine', 'machine teach', 'teach contribute', 'contribute copy'];
+    const links = LINKS.map(k => svg.$(`.tdt-link[data-connect="${k}"]`)).filter(Boolean);
+    svg.$$('.tdt-link').forEach(l => { if (!links.includes(l)) links.push(l); });
+    links.forEach((l, i) => pen(t, l, 1.4 + i * 0.55, 0.5));
+    fade(t, svg.$$('svg > text:not(.v2-hubt):not(.tdt-inhub)'), 1.4 + links.length * 0.55);
     return { intro: t };
   };
 })();

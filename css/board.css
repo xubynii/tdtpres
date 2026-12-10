@@ -845,6 +845,11 @@ p.eyebrow { position: absolute; left: 0; top: 0; z-index: 2; }
 #s28 .lay { position: absolute; inset: 0; padding: 0; }
 #s28 .plate.fullpage.cover img { position: absolute; left: 0; top: -6vh; height: 101vh; }   /* the park label clears the chapter bar */
 #s28 > img.cut { bottom: 31vh !important; }   /* the resident stands above the eyebrow */
+/* 9 Dec, eighth review: "remove the fill here, I want to see the dotted pattern behind": the drawing's sky fill is gone
+   (images/svg/b4-viewcones.svg) and the chapter's dotted picture is back behind it */
+#s28::before { display: block; }
+/* eighth review, s02 and s10: the eyebrow rides on top of the speech bubble */
+.bubble > .eyebrow.over { position: absolute; left: 0; bottom: calc(100% + 1.3vh); margin: 0; font-family: var(--sans); white-space: nowrap; }
 
 /* ---------- iPad and other touch screens (9 Dec) ----------
    The bars keep clear of the rounded corners and the home indicator; the buttons grow to a
@@ -905,3 +910,25 @@ body.presenting .touchnav .tn-exit { display: grid; }
 #s18 .types5 { position: absolute; left: 0; right: 0; top: 0; bottom: 0; height: auto; display: grid; grid-auto-flow: column; place-content: center space-evenly; align-items: end; gap: 0; }
 #s18 .types5 .tplate { width: calc(var(--w) * 1.04); }
 #s18 .types5 figcaption { text-align: center; }
+
+/* 9 Dec, eighth review, s18: "I want each tower to be laid out separately": the 53 towers each drawn on their own, at one
+   scale, on one baseline per row, grouped by form type (T1 · T2 + T3 · T4 + T5); Designs A, B and C carry their letter.
+   Tower renders are 162 x 328 px (vector/render3d/crop_towers.py), so a tower is .494 of its height wide. */
+#s18 .towers53 { --th: min(13.6vh, 7.9vw); position: absolute; inset: 1vh 4vw 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+#s18 .trow { display: flex; justify-content: center; align-items: flex-end; gap: 3.2vw; }
+#s18 .tgroup { margin: 0; display: flex; flex-direction: column-reverse; align-items: flex-start; }
+#s18 .tset { display: flex; gap: .25vw; align-items: flex-end; }
+#s18 .tw { position: relative; display: block; height: var(--th); aspect-ratio: 162 / 328; }
+#s18 .tw img { display: block; width: 100%; height: 100%; }
+#s18 .tw.des i { position: absolute; left: -.2vw; bottom: .2vh; font: 700 clamp(.7rem, .9vw, 1rem)/1 var(--sans); font-style: normal; color: #fff; background: var(--sky); border-radius: 4px; padding: .22em .4em; }
+#s18 .tgroup figcaption { white-space: nowrap; margin-top: .9vh;font: 400 clamp(.7rem, .86vw, 1rem)/1.3 var(--sans); color: #4b5560; text-shadow: 0 0 6px var(--bg), 0 0 3px var(--bg); }
+#s18 .tgroup figcaption b { color: var(--text); font-weight: 600; margin-right: .5em; }
+
+/* 9 Dec, eighth review, all demo pages: "make this (the six steps) fit on the bottom right and make the demo video as big
+   as possible": the recording fills the whole drawing area; the steps sit small, three by two, right of the headline */
+.art:has(> .screen) > .screen { inset: 0 !important; }
+.art:has(> .screen) > .demo { inset: calc(100% + 1.4vh) 0 auto auto !important; width: 34vw; z-index: 2; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: .8vh 1.1vw !important; align-content: start; --demo-nfs: clamp(.62rem, .72vw, .85rem); --demo-fs: clamp(.6rem, .7vw, .82rem) !important; }
+.art:has(> .screen) > .demo li { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .45vw !important; }
+.art:has(> .screen) > .demo b { width: 2em; height: 2em; border-width: 1px; }
+.art:has(> .screen) > .demo span { line-height: 1.18; }
+.art:has(> .screen) > .demo li + li::before { display: none; }
