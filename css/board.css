@@ -1058,7 +1058,7 @@ body.presenting .touchnav .tn-exit { display: grid; }
 }
 .tool { position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) auto var(--say); min-width: 0; background: var(--bg-2); outline: 1px solid var(--text); color: var(--text); text-decoration: none; transition: transform 160ms var(--ease), opacity 400ms var(--ease); }
 .tool::before { content: ''; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; }
-.tool .bar { display: flex; align-items: center; gap: .42em; min-width: 0; padding: 0 .55em 0 .7em; background: var(--pc, var(--sky)); color: #fff; font-size: var(--label); }
+.tool .bar { display: flex; align-items: center; gap: .42em; min-width: 0; padding: 0 .55em 0 .7em; background: var(--pc, var(--sky)); color: #fff; font-size: max(12px, min(var(--label), 1.05vw)); }   /* the longest name, Program Value Visualizer, fits its bar down to a 1150 px window */
 .tool .bar i { flex: none; width: .5em; height: .5em; border-radius: 50%; background: rgba(255, 255, 255, .7); }
 .tool .bar b { margin-left: .35em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tool .bar em { flex: none; margin-left: auto; font-style: normal; font-weight: 600; font-size: var(--small); line-height: 1; padding: .42em .8em; border-radius: 999px; background: var(--bg-2); color: var(--text); white-space: nowrap; transition: background 160ms var(--ease), color 160ms var(--ease); }
@@ -1106,6 +1106,7 @@ body.presenting a.tool { cursor: pointer; }
   .art > .tools { container-type: normal; display: block; }
   .tools-grid { --w: 100%; --bar: 34px; --say: auto; grid-template-columns: 1fr; gap: 26px; padding: 0 8px 8px 0; }
   .tool .say { padding: .6em .75em; }
+  .tool .bar { font-size: var(--label); }
   .tool.plain { padding: 0; }
   .art > .caps { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: none; gap: 26px; }
   .cap, .cap:nth-child(n) { grid-area: auto; aspect-ratio: 16 / 10; }
