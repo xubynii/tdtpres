@@ -38,7 +38,7 @@ On an iPad (or any touch screen) there is no keyboard, so the board also answers
 | `js/toolbench.js`, `js/toolbench-svg.js`, `js/iso-icons.js`, `js/board1-icons.js` | Diagrams and icons taken from the toolbench site and the competition boards. |
 | `js/iterations.js`, `iterations/` | The 50 massing iterations and the scripts that drew them from the Rhino model. |
 | `js/pagesources.js` | Builds the "Sources by page" page from each page's source line. |
-| `images/`, `video/` | Drawings, cut-out figures and the six recorded demo clips. |
+| `images/`, `video/` | Drawings, cut-out figures and the recordings: the six demo clips (`video/vc`), one clip for each small tool (`video/tools`) and five clips of the toolkit's own tools (`video/caps`). |
 | `tools/`, `vector/`, `people/` | Scripts that trace drawings into SVG and cut out the figures. |
 | `adjust.html`, `adjust/` | A review copy of the board, used to place notes and move items on each page. On GitHub Pages it opens, but notes are not saved. |
 

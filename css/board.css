@@ -1040,3 +1040,74 @@ body.presenting .touchnav .tn-exit { display: grid; }
 .dwg .sect .pp { fill: var(--text); fill-opacity: .82; stroke: none; }
 .dwg .sect .tr { fill: none; stroke: #7b8288; stroke-width: .5px; stroke-linecap: round; }
 .dwg .sect .dt, .dwg [id^="rl-"], .dwg [id^="rl-"] * { vector-effect: non-scaling-stroke; }
+
+/* ==================================================================================================================
+   19 Dec 2026 (Ruijie: "make each of these projects open and usable from the page, show that they are links, put a real
+   demo behind each tool"; "one page that shows the five most useful abilities, collage-like").
+   1 .tools: the small tools as window cards. The whole card is a link to the live tool; the "Open" mark on its title bar
+     says so. Each card carries a recording of the tool at work, looping while the page is on screen.
+   2 .caps: five recordings of the Toolkit, one per ability, set as a mosaic of unequal tiles.
+   3 the four windows of the page before (figure "retype") are links too.
+   ================================================================================================================== */
+.art > .tools { position: absolute; inset: 0; container-type: size; display: grid; place-items: center; }
+.tools-grid {
+  --gap: 1.7cqw; --bar: clamp(22px, 4cqh, 36px); --say: clamp(50px, 9.6cqh, 88px);
+  --w: min((100cqw - 2 * var(--gap) - 10px) / 3, ((100cqh - var(--gap) - 12px) / 2 - var(--bar) - var(--say)) * 16 / 9);
+  display: grid; grid-template-columns: repeat(3, var(--w)); gap: var(--gap); padding: 0 10px 10px 0;
+}
+.tool { position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) auto var(--say); min-width: 0; background: var(--bg-2); outline: 1px solid var(--text); color: var(--text); text-decoration: none; transition: transform 160ms var(--ease), opacity 400ms var(--ease); }
+.tool::before { content: ''; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; }
+.tool .bar { display: flex; align-items: center; gap: .42em; min-width: 0; padding: 0 .55em 0 .7em; background: var(--pc, var(--sky)); color: #fff; font-size: var(--label); }
+.tool .bar i { flex: none; width: .5em; height: .5em; border-radius: 50%; background: rgba(255, 255, 255, .7); }
+.tool .bar b { margin-left: .35em; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool .bar em { flex: none; margin-left: auto; font-style: normal; font-weight: 600; font-size: var(--small); line-height: 1; padding: .42em .8em; border-radius: 999px; background: var(--bg-2); color: var(--text); white-space: nowrap; transition: background 160ms var(--ease), color 160ms var(--ease); }
+.tool video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: 50% 0; background: #fff; border-block: 1px solid var(--text); }
+.tool .say { display: grid; align-content: center; gap: .18em; min-width: 0; padding: 0 .75em; background: var(--bg-2); }
+.tool .say b { font-size: var(--label); font-weight: 600; line-height: 1.15; letter-spacing: -0.012em; }
+.tool .say span { font-size: var(--small); line-height: 1.3; color: var(--muted); }
+a.tool { cursor: pointer; }
+a.tool:hover, a.tool:focus-visible { transform: translate(-2px, -2px); outline: 2px solid var(--sky); }
+a.tool:hover .bar em, a.tool:focus-visible .bar em { background: var(--text); color: var(--bg); }
+body.presenting a.tool { cursor: pointer; }
+.tool.plain { grid-template-rows: none; align-content: center; gap: 1.1em; padding: 0 .4em 0 1.1em; background: none; outline: none; }
+.tool.plain::before { display: none; }
+.tool.plain p { margin: 0; font-size: clamp(1.05rem, 1.55vw, 1.8rem); font-weight: 500; line-height: 1.22; letter-spacing: -0.012em; }
+.tool.plain p b { font-weight: 700; }
+.tool.plain .hint { font-size: var(--label); font-weight: 600; color: var(--sky); }
+.tool.plain .hint span { display: inline-block; margin-right: .2em; font-weight: 700; }
+.slide.focusing .tool:not(.lit) { opacity: .34; }
+/* the card being spoken about comes forward, growing from its own corner of the grid so it stays on the page */
+.slide.focusing a.tool.lit { transform: scale(1.3); z-index: 3; }
+.tools-grid > .tool:nth-child(1) { transform-origin: 0 0; } .tools-grid > .tool:nth-child(2) { transform-origin: 50% 0; } .tools-grid > .tool:nth-child(3) { transform-origin: 100% 0; }
+.tools-grid > .tool:nth-child(4) { transform-origin: 0 100%; } .tools-grid > .tool:nth-child(5) { transform-origin: 50% 100%; }
+.tool { transition: transform 420ms var(--ease), opacity 400ms var(--ease); }
+
+.art > .caps { position: absolute; inset: 0; display: grid; grid-template-columns: .8fr 1.2fr 1.2fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "a b c" "a d e"; gap: 2.4vh 1.5vw; padding: 0 10px 10px 0; }
+.cap { position: relative; isolation: isolate; display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; margin: 0; background: var(--bg-2); outline: 1px solid var(--text); transition: opacity 400ms var(--ease); }
+.cap::before { content: ''; position: absolute; inset: 8px -8px -8px 8px; z-index: -1; background: radial-gradient(circle, var(--text) 0 1px, transparent 1.35px) 0 0 / 4px 4px; }
+.cap:nth-child(1) { grid-area: a; } .cap:nth-child(2) { grid-area: b; } .cap:nth-child(3) { grid-area: c; } .cap:nth-child(4) { grid-area: d; } .cap:nth-child(5) { grid-area: e; }
+.cap video { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; object-position: var(--at, 50% 50%); background: #fff; } /* the recording keeps its own row: the caption never covers it */
+.cap figcaption { display: grid; gap: .1em; padding: .5em .75em .55em; background: var(--bg-2); border-top: 1px solid var(--text); }
+.cap figcaption b { display: flex; align-items: center; gap: .45em; font-size: var(--label); font-weight: 700; line-height: 1.15; letter-spacing: -0.012em; }
+.cap figcaption b i { flex: none; width: .62em; height: .62em; border-radius: 50%; background: var(--pc, var(--sky)); }
+.cap figcaption span { font-size: var(--small); line-height: 1.3; color: var(--muted); }
+.slide.focusing .cap:not(.lit) { opacity: .34; }
+
+/* the four tool windows of the page before open their tools */
+.dwg a.winlink { cursor: pointer; }
+.dwg a.winlink .open-t { fill: #fff; stroke: none; font-size: 13px; font-weight: 600; }
+.dwg a.winlink:hover .card, .dwg a.winlink:focus-visible .card { stroke: var(--sky); stroke-width: 2.4px; }
+.dwg a.winlink:hover .open-t, .dwg a.winlink:focus-visible .open-t { text-decoration: underline; }
+.dwg a.winlink:focus-visible { outline: none; }
+
+@media (max-width: 900px), (orientation: portrait) and (max-width: 1100px) {
+  .art > .tools, .art > .caps { position: static; }
+  .art > .tools { container-type: normal; display: block; }
+  .tools-grid { --w: 100%; --bar: 34px; --say: auto; grid-template-columns: 1fr; gap: 26px; padding: 0 8px 8px 0; }
+  .tool .say { padding: .6em .75em; }
+  .tool.plain { padding: 0; }
+  .art > .caps { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: none; gap: 26px; }
+  .cap, .cap:nth-child(n) { grid-area: auto; aspect-ratio: 16 / 10; }
+  .cap:nth-child(1) { aspect-ratio: 3 / 4; }
+}
+@media (prefers-reduced-motion: reduce) { .tool { transition: none; } a.tool:hover, a.tool:focus-visible { transform: none; } }

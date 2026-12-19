@@ -68,3 +68,17 @@ Live board: https://xubynii.github.io/tdtpres/
 | 26 | Questions for you | Ruijie | 0:25 | Which checks would you use? Where should AI help? What next? Plus the QR code |
 
 **Not presented:** 27 Sources and credits · 28 Sources by page
+
+## After the review: changes of 19 December 2026
+
+The tables above are the talk as given on 10 December. These pages changed afterwards, on the branch `ruijie/tools-and-demos`:
+
+| Page | Change |
+|---|---|
+| Why does one design need several tools? | Each of the four tool windows opens its tool in a new tab. |
+| Small tools that each work alone (new, after the page above) | Five cards with a recording each: Downtown Massing Tool, Vista, Program Value Visualizer, Sun & Wind Studio, Form Studio. Each card opens the live tool. |
+| Five tools read one shared tower (new, before the demo) | Structure, programme, economy, facade and code checks on the same plain tower, as a mosaic of recordings. |
+| Demo · Bringing a model in (replaces "Choosing a starting model") | A plain box saved as a Rhino file is imported; the brief's height rule answers at once. |
+| Demo · Revising the model where it was made (replaces "Revising the tower in response to a result") | The box is raised in a modelling program (Blender) and saved; the toolkit reads the linked file and runs the checks again. |
+
+The replaced clips `d2-start-model` and `d4-revise` stay in `video/vc/`.
