@@ -80,5 +80,8 @@ The tables above are the talk as given on 10 December. These pages changed after
 | Five tools read one shared tower (new, before the demo) | Structure, programme, economy, facade and code checks on the same plain tower, as a mosaic of recordings. |
 | Demo · Bringing a model in (replaces "Choosing a starting model") | A plain box saved as a Rhino file is imported; the brief's height rule answers at once. |
 | Demo · Revising the model where it was made (replaces "Revising the tower in response to a result") | The box is raised in a modelling program (Blender) and saved; the toolkit reads the linked file and runs the checks again. |
+| Sources and credits · Sources by page | The page numbers on the credits page moved on with the two new pages. The list of sources by page had run off the right edge of its page; it is now split over as many pages as the window needs. |
 
 The replaced clips `d2-start-model` and `d4-revise` stay in `video/vc/`.
+
+The deck now has 28 spoken pages and reads 14:59 by its own timings: Sinnie 5:10, Ruijie 9:49. The new tools page is page 6 and the five-tools page is page 20, so a page after page 5 is one number higher than in the tables above, and from the demo on two numbers higher.

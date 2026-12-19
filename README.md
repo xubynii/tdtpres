@@ -44,6 +44,6 @@ On an iPad (or any touch screen) there is no keyboard, so the board also answers
 
 ## Sources and credits
 
-Every page has a source line at the bottom. The last two pages, **Sources and credits** and **Sources by page**, collect them all.
+Every page has a source line at the bottom. The last pages, **Sources and credits** and **Sources by page**, collect them all; the list by page takes as many pages as the window needs.
 
 The people and hands are machine-generated halftone figures, not photographs of real people. The Aldo Rossi quote is from *The Architecture of the City* (MIT Press, 1982), p. 29.
